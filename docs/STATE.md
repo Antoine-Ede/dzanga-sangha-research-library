@@ -1,5 +1,18 @@
 # État vérifié — clôture du 24 octobre 2026
 
+## Pilote SharePoint pour les archives APDS — 9 décembre 2026
+
+Sur la branche dédiée, le [lot 023](tasks/023-sharepoint-archives.md) ajoute
+une entrée générale et des liens par notice, configurables indépendamment
+des métadonnées Zotero. La configuration livrée est vide. Les essais locaux
+utilisent des notices fictives et une destination simulée. La preuve locale
+du contrôle commun est dans `.local/verification.json`.
+
+Étape institutionnelle en attente : confirmer quota, coût nul et invitations
+externes, puis tester le PDF témoin avec deux lecteurs. L'autorisation réside
+dans les permissions SharePoint. Les contrôles locaux et l'auto-revue ne
+valident ni ces permissions ni la revue utilisateur de l'interface.
+
 ## Rapprochement des prépublications sur les gorilles — 18 novembre 2026
 
 La [comparaison](../reviews/2026-11-18-gorilla-preprint-versions.md) documente

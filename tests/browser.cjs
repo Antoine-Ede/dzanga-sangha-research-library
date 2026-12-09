@@ -15,7 +15,7 @@ function playwright(){
   }
 }
 async function main(){
-  const allowed=new Set(['index.html','app.js','library-model.js','analytics.js','quality.js','styles.css','assets/ds-logo-transp-schwarz.png']);
+  const allowed=new Set(['index.html','app.js','library-model.js','reserved-archives.js','analytics.js','quality.js','styles.css','assets/ds-logo-transp-schwarz.png']);
   const fixtures=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/browser-items.json'),'utf8'));
   const server=http.createServer((req,res)=>{
     const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
@@ -52,6 +52,45 @@ async function main(){
     await page.locator('#libraryTab:enabled').waitFor();
     assert.match(await page.locator('#resultCount').innerText(),/3 résultats sur 3/);
     const out=path.join(root,'.local/browser');fs.mkdirSync(out,{recursive:true});
+    // Exercise the optional links with synthetic configuration, independent of the live settings.
+    const pilot=await context.newPage();
+    pilot.on('pageerror',error=>errors.push(error.message));
+    const library='https://tenant-demo.sharepoint.com/sites/Pilot/Archives';
+    const docId='00000000-0000-4000-8000-000000000001';
+    let pilotConfig={library:'',documents:{}};
+    await pilot.route('**/reserved-archives.js*',route=>route.fulfill({
+      contentType:'text/javascript',body:'globalThis.reservedArchives = '+JSON.stringify(pilotConfig)
+    }));
+    await pilot.goto(origin+'/?section=browse');
+    await pilot.locator('#results .card, #results tbody tr').first().waitFor();
+    assert(await pilot.locator('#reservedArchiveHome').isHidden());
+    assert.equal(await pilot.getByText('Consulter le scan réservé',{exact:true}).count(),0);
+    pilotConfig={library,documents:{}};
+    await pilot.reload();
+    await pilot.locator('#results .card, #results tbody tr').first().waitFor();
+    assert.equal(await pilot.getByRole('link',{name:'Archives réservées'}).getAttribute('href'),library+'/Forms/AllItems.aspx');
+    assert.equal(await pilot.getByRole('link',{name:'Consulter le scan réservé'}).count(),0);
+    pilotConfig.documents.SYNTHARCH=docId;
+    await pilot.reload();
+    await pilot.locator('#libraryTab:enabled').waitFor();
+    const destinationUrl=library+'/'+docId+'.pdf?web=1';
+    // Intercept only this test destination. No tenant is contacted.
+    await context.route(url=>url.href===destinationUrl,route=>route.fulfill({contentType:'text/plain',body:'Document fictif'}));
+    for(const view of ['cards','list','table']){
+      await pilot.locator('#resultView').selectOption(view);
+      const link=pilot.getByRole('link',{name:'Consulter le scan réservé',exact:true});
+      assert.equal(await link.count(),1);
+      assert.equal(await link.getAttribute('href'),destinationUrl);
+      assert.equal(await pilot.locator('#results .document-pdf').count(),1);
+      assert.equal(await pilot.getByRole('link',{name:'Notice Zotero',exact:true}).count(),3);
+    }
+    const pilotPopup=pilot.waitForEvent('popup');
+    await pilot.locator('#results tr').filter({hasText:'Consulter le scan réservé'}).screenshot({path:path.join(out,'reserved-scan-demo.png')});
+    await pilot.getByRole('link',{name:'Consulter le scan réservé'}).press('Enter');
+    const destination=await pilotPopup;await destination.waitForLoadState();
+    assert.equal(destination.url(),destinationUrl);
+    assert.match(await destination.locator('body').innerText(),/Document fictif/);
+    await destination.close();await pilot.close();
     for(const view of ['cards','list','table']){
       await page.locator('#resultView').selectOption(view);
       const pdf=page.locator('#results a.document-pdf');

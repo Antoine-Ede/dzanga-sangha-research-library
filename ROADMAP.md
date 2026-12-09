@@ -85,8 +85,14 @@ la source de vérité ; aucune clé ne doit apparaître dans le site.
 
 ### 5. Reprendre séparément les archives APDS
 
-La prochaine reprise APDS se fait seulement depuis les registres privés de
-l’autre ordinateur. Appliquer la décision D005 : tri proportionné, contrôle
+Priorité du 9 décembre 2026 : tester l'accès au fonds commun avec le SharePoint
+institutionnel, sous condition de coût supplémentaire nul. La [fiche du pilote
+023](docs/tasks/023-sharepoint-archives.md) décrit la configuration du site,
+le test sur PDF fictif et le retrait des accès. Attendre la confirmation du
+quota, des invitations externes et des contrôles de lecture avant activation.
+
+La curation du fonds se poursuit séparément depuis les registres privés.
+Appliquer la décision D005 : tri proportionné, contrôle
 ciblé des alertes et séparation entre original, notice, OCR et copie expurgée.
 Une notice publique ne donne jamais l’autorisation de diffuser un PDF.
 

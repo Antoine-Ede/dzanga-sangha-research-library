@@ -16,6 +16,7 @@
       <p class="lead">Bibliothèque centralisée des publications, thèses, rapports, jeux de données et contenus médiatiques sur Dzanga-Sangha ou directement utiles à sa gestion.</p>
       <div class="hero-links">
         <a href="https://www.zotero.org/groups/6701789/dzanga-sangha_research_library/library" target="_blank" rel="noopener">Voir la bibliothèque Zotero</a>
+        <a id="reservedArchiveHome" hidden target="_blank" rel="noopener noreferrer">Archives réservées</a>
         <button id="exportCsv" type="button" disabled>Exporter les résultats en CSV</button>
       </div>
     </div>
@@ -65,6 +66,7 @@
       </section>
       <section id="help-pdfs" class="help-section">
         <h3>Ouvrir le PDF d’une archive</h3>
+        <p id="reservedArchiveHelp" hidden>Le lien « Consulter le scan réservé » ouvre la copie dans SharePoint pour les lecteurs invités par les APDS. Le bouton « Archives réservées » permet de parcourir le fonds commun après identification.</p>
         <p>Lorsqu’une copie publique validée est disponible, cliquez directement sur le <strong>titre</strong> ou sur <strong>Consulter le PDF</strong> dans les résultats. Le document s’ouvre dans un nouvel onglet ou se télécharge selon le navigateur. Cela comprend les copies publiques hébergées par ce projet ; les fichiers privés restés sur un ordinateur ne sont pas accessibles depuis le site public. Le lien <strong>Notice Zotero</strong> reste distinct pour consulter les informations bibliographiques.</p>
         <p>Une copie expurgée peut être publique alors que l’original reste sous consultation encadrée aux APDS. Vérifiez les avertissements de la notice et la présentation du PDF : la copie publique peut signaler des retraits ou des pages manquantes. Une notice seule, ou une pièce jointe réservée aux membres Zotero, ne garantit pas l’accès public au fichier.</p>
       </section>
@@ -202,6 +204,7 @@
   <script src="library-model.js?v=20261118-editorial-closeout"></script>
   <script src="quality.js?v=20261009-curation"></script>
   <script src="analytics.js?v=20261118-corpus"></script>
-  <script src="app.js?v=20261118-corpus"></script>
+  <script src="reserved-archives.js?v=20261209-pilot"></script>
+  <script src="app.js?v=20261209-archives"></script>
 </body>
 </html>

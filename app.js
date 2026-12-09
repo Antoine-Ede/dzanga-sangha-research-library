@@ -133,6 +133,21 @@ function sourceLink(item) {
   return `<a class="document-source" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`;
 }
 
+function archiveLibrary() {
+  const library = globalThis.reservedArchives?.library;
+  if (typeof library !== 'string') return '';
+  return /^https:\/\/[a-z0-9-]+\.sharepoint\.com\/sites\/[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(library) ? library : '';
+}
+
+function reservedScanLink(item) {
+  const library = archiveLibrary();
+  const documents = globalThis.reservedArchives?.documents;
+  if (!library || !documents || !Object.hasOwn(documents, item.key)) return '';
+  const id = documents[item.key];
+  if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return '';
+  return `<a class="document-source" href="${esc(library)}/${esc(id)}.pdf?web=1" target="_blank" rel="noopener noreferrer">Consulter le scan réservé</a>`;
+}
+
 function valuesOf(item, id) {
   let values;
   if (id === 'categoryFilter') values = [LibraryModel.category(item)];
@@ -365,7 +380,7 @@ function renderCommunication() {
   $('communicationStats').innerHTML=[[items.length,'contenus dans la sélection'],[sources.size,'médias ou diffuseurs renseignés'],[period,'période couverte']].map(([n,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(n)}</dd></div>`).join('');
   $('communicationCount').textContent=`${items.length} contenu${items.length===1?'':'s'} sur ${all.length} dans cette rubrique. ${items.length-years.length} sans année renseignée.`;
   if(!items.length){$('communicationResults').innerHTML=`<div class="empty panel"><h3>${all.length?'Aucun contenu ne correspond à ces filtres.':'Aucun média référencé pour le moment.'}</h3><p>${all.length?'Effacez ces filtres pour retrouver les médias recensés.':'Les contenus apparaîtront après leur référencement dans Zotero. Consultez les consignes ci-dessous pour proposer une référence.'}</p></div>`;return;}
-  $('communicationResults').innerHTML=`<div class="table-scroll" role="region" tabindex="0" aria-label="Tableau des médias, défilement horizontal"><table class="reference-table"><caption>Médias et communication recensés dans Zotero</caption><thead><tr><th scope="col">Titre et source</th><th scope="col">Année</th><th scope="col">Auteurs ou réalisation</th><th scope="col">Format</th><th scope="col">Média ou diffuseur</th><th scope="col">Nature</th></tr></thead><tbody>${items.map(item=>`<tr><th scope="row">${titleLink(item)}${sourceLink(item)}<a class="table-zotero" href="${esc(canonicalUrl(item))}" target="_blank" rel="noopener">Notice Zotero</a></th><td>${esc(yearOf(item)||'Non renseignée')}</td><td>${esc(mediaCreators(item)||'Non renseignés')}</td><td>${esc(LibraryModel.mediaFormat(item))}</td><td>${esc(mediaSource(item)||'Non renseigné')}</td><td>${esc(LibraryModel.mediaOrigin(item))}</td></tr>`).join('')}</tbody></table></div>`;
+  $('communicationResults').innerHTML=`<div class="table-scroll" role="region" tabindex="0" aria-label="Tableau des médias, défilement horizontal"><table class="reference-table"><caption>Médias et communication recensés dans Zotero</caption><thead><tr><th scope="col">Titre et source</th><th scope="col">Année</th><th scope="col">Auteurs ou réalisation</th><th scope="col">Format</th><th scope="col">Média ou diffuseur</th><th scope="col">Nature</th></tr></thead><tbody>${items.map(item=>`<tr><th scope="row">${titleLink(item)}${sourceLink(item)}${reservedScanLink(item)}<a class="table-zotero" href="${esc(canonicalUrl(item))}" target="_blank" rel="noopener">Notice Zotero</a></th><td>${esc(yearOf(item)||'Non renseignée')}</td><td>${esc(mediaCreators(item)||'Non renseignés')}</td><td>${esc(LibraryModel.mediaFormat(item))}</td><td>${esc(mediaSource(item)||'Non renseigné')}</td><td>${esc(LibraryModel.mediaOrigin(item))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function archiveInfo(item) {
@@ -416,14 +431,14 @@ function render() {
       <div class="links">
         <a href="${esc(canonicalUrl(item))}" target="_blank" rel="noopener">Notice Zotero</a>
         ${doi ? `<a href="https://doi.org/${encodeURIComponent(doi)}" target="_blank" rel="noopener">DOI</a>` : ""}
-        ${sourceLink(item)}
+        ${sourceLink(item)} ${reservedScanLink(item)}
       </div>
     </article>`;
   }
   function table(items) {
     const rows=items.map(item=>{
       const tags=tagsOf(item);
-      return `<tr><th scope="row">${titleLink(item)}${sourceLink(item)}<a class="table-zotero" href="${esc(canonicalUrl(item))}" target="_blank" rel="noopener">Notice Zotero</a>${archiveInfo(item)}</th><td>${esc(yearOf(item)||'Non renseignée')}</td><td>${esc(authorsOf(item)||'Non renseignés')}</td><td>${esc(TYPE_LABELS[item.data.itemType]||item.data.itemType)}</td><td>${esc(tagValues(tags,'SCOPE:').join(', ')||'Non renseignée')}</td><td>${esc(tagValues(tags,'ACCESS:').map(v=>({Open:'Ouvert',Restricted:'Restreint','Restricted-Original':'Original en consultation encadrée'}[v]||v)).join(', ')||'Non renseigné')}</td></tr>`;
+      return `<tr><th scope="row">${titleLink(item)}${sourceLink(item)}${reservedScanLink(item)}<a class="table-zotero" href="${esc(canonicalUrl(item))}" target="_blank" rel="noopener">Notice Zotero</a>${archiveInfo(item)}</th><td>${esc(yearOf(item)||'Non renseignée')}</td><td>${esc(authorsOf(item)||'Non renseignés')}</td><td>${esc(TYPE_LABELS[item.data.itemType]||item.data.itemType)}</td><td>${esc(tagValues(tags,'SCOPE:').join(', ')||'Non renseignée')}</td><td>${esc(tagValues(tags,'ACCESS:').map(v=>({Open:'Ouvert',Restricted:'Restreint','Restricted-Original':'Original en consultation encadrée'}[v]||v)).join(', ')||'Non renseigné')}</td></tr>`;
     }).join('');
     return `<div class="table-scroll" tabindex="0" role="region" aria-label="Tableau des références, défilement horizontal"><table class="reference-table"><caption>Comparaison des références · le titre ouvre la publication lorsqu'un DOI ou un lien est disponible.</caption><thead><tr><th scope="col">Titre · publication</th><th scope="col">Année</th><th scope="col">Auteurs</th><th scope="col">Type</th><th scope="col">Portée</th><th scope="col">Accès</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
@@ -457,6 +472,12 @@ function exportCsv() {
 }
 
 async function init() {
+  const library = archiveLibrary();
+  if (library) {
+    $('reservedArchiveHome').href = library + '/Forms/AllItems.aspx';
+    $('reservedArchiveHome').hidden = false;
+    $('reservedArchiveHelp').hidden = false;
+  }
   try {
     $("status").textContent="Chargement des collections…";
     const [cols,raw]=await Promise.all([fetchAll(`${API}/collections`),fetchAll(`${API}/items/top?format=json`)]);

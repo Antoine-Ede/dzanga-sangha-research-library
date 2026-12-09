@@ -36,6 +36,20 @@ for(const view of ['table','cards','list']) {
   assert(html.includes(view==='table'?'Non renseignés':'Auteur non renseigné'));
 }
 assert.equal(archiveInfo({data:{}}),'');
+const fixtureLibrary = 'https://tenant-demo.sharepoint.com/sites/Pilot/Archives';
+const fixtureId = '00000000-0000-4000-8000-000000000001';
+for (const library of ['', 'http://tenant-demo.sharepoint.com/sites/Pilot/Archives',
+    fixtureLibrary + '?sharing=demo', fixtureLibrary + '#fragment', fixtureLibrary.replace('.com/', '.com.example.org/')]) {
+  globalThis.reservedArchives = {library, documents:{SYNTHETIC:fixtureId}};
+  assert.equal(archiveLibrary(),'');
+  assert.equal(reservedScanLink(testItem),'');
+}
+globalThis.reservedArchives = {library:fixtureLibrary, documents:{SYNTHETIC:'private-title.pdf'}};
+assert.equal(reservedScanLink(testItem),'');
+globalThis.reservedArchives.documents.SYNTHETIC = fixtureId;
+assert(reservedScanLink(testItem).includes(fixtureLibrary + '/' + fixtureId + '.pdf?web=1'));
+assert.equal(reservedScanLink({...testItem,key:'toString'}),'');
+delete globalThis.reservedArchives;
 assert.equal(safeUrl('javascript:alert(1)'),'');
 for (const url of ['', 'https://example.org/article', 'javascript:alert(1)', 'https://user:pass@example.org/file.pdf', 'https://example.org/file.pdf/page']) {
   assert.equal(pdfUrl({data:{url}}),'');
