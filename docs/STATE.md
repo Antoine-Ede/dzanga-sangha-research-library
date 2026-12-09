@@ -8,6 +8,10 @@ des métadonnées Zotero. La configuration livrée est vide. Les essais locaux
 utilisent des notices fictives et une destination simulée. La preuve locale
 du contrôle commun est dans `.local/verification.json`.
 
+Le responsable a fourni l'adresse d'une copie du fonds. La vue a répondu HTTP 401
+à une requête HEAD anonyme, sans consultation des fichiers. Le pilote accepte
+le format de cette adresse. L'URL réelle est conservée hors Git.
+
 Étape institutionnelle en attente : confirmer quota, coût nul et invitations
 externes, puis tester le PDF témoin avec deux lecteurs. L'autorisation réside
 dans les permissions SharePoint. Les contrôles locaux et l'auto-revue ne

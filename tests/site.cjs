@@ -39,7 +39,8 @@ assert.equal(archiveInfo({data:{}}),'');
 const fixtureLibrary = 'https://tenant-demo.sharepoint.com/sites/Pilot/Archives';
 const fixtureId = '00000000-0000-4000-8000-000000000001';
 for (const library of ['', 'http://tenant-demo.sharepoint.com/sites/Pilot/Archives',
-    fixtureLibrary + '?sharing=demo', fixtureLibrary + '#fragment', fixtureLibrary.replace('.com/', '.com.example.org/')]) {
+    fixtureLibrary + '?sharing=demo', fixtureLibrary + '#fragment', fixtureLibrary.replace('.com/', '.com.example.org/'),
+    fixtureLibrary + '/Forms/AllItems.aspx?id=private', fixtureLibrary + '%2fsecret']) {
   globalThis.reservedArchives = {library, documents:{SYNTHETIC:fixtureId}};
   assert.equal(archiveLibrary(),'');
   assert.equal(reservedScanLink(testItem),'');

@@ -136,7 +136,8 @@ function sourceLink(item) {
 function archiveLibrary() {
   const library = globalThis.reservedArchives?.library;
   if (typeof library !== 'string') return '';
-  return /^https:\/\/[a-z0-9-]+\.sharepoint\.com\/sites\/[a-z0-9_-]+\/[a-z0-9_-]+$/i.test(library) ? library : '';
+  const root = library.replace(/\/Forms\/AllItems\.aspx$/i, '');
+  return /^https:\/\/[a-z0-9-]+\.sharepoint\.com\/sites\/[a-z0-9_-]+\/[a-z0-9_-]+(?:%20[a-z0-9_-]+)*$/i.test(root) ? root : '';
 }
 
 function reservedScanLink(item) {

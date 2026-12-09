@@ -13,6 +13,8 @@ Le responsable souhaite un fonds commun sur invitation, sans dépense supplémen
 
 ## Configuration publique
 
+L'adresse de la vue standard copiée depuis SharePoint est aussi acceptée, avec le suffixe `/Forms/AllItems.aspx` et les espaces du nom de la bibliothèque écrits `%20`. Si l'adresse désigne une copie intégrale du fonds de travail, isoler les essais dans une bibliothèque de test avant d'inviter un lecteur. Un refus anonyme sur la vue générale ne vérifie pas les autorisations individuelles des fichiers.
+
 Dans `reserved-archives.js`, renseigner `library` avec l'URL du dossier racine de la bibliothèque dédiée, au format `https://<tenant>.sharepoint.com/sites/<site>/<bibliotheque>`. Utiliser une adresse canonique, avec des segments neutres composés de lettres, chiffres, tirets ou soulignés. La page construit l'entrée « Archives réservées » vers la vue standard de la bibliothèque. Les autorisations sont gérées dans SharePoint.
 
 Pour une notice et un nom de copie approuvés pour cette association publique, nommer la copie avec un UUID suivi de `.pdf` à la racine de la bibliothèque. Dans `documents`, associer la clé de la notice Zotero à cet UUID seul. La page construit l'URL de lecture avec `?web=1`. Tester cette URL exacte dans le pilote. Garder les liens d'invitation, les listes de lecteurs, les titres sensibles, les identifiants des pièces confidentielles et l'inventaire hors du dépôt. Pour une pièce sensible, ne créer aucune association publique, même avec un UUID. Les lecteurs la retrouvent après connexion via l'entrée générale.

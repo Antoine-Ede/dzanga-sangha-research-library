@@ -55,7 +55,7 @@ async function main(){
     // Exercise the optional links with synthetic configuration, independent of the live settings.
     const pilot=await context.newPage();
     pilot.on('pageerror',error=>errors.push(error.message));
-    const library='https://tenant-demo.sharepoint.com/sites/Pilot/Archives';
+    const library='https://tenant-demo.sharepoint.com/sites/Pilot/Archives%20pilote';
     const docId='00000000-0000-4000-8000-000000000001';
     let pilotConfig={library:'',documents:{}};
     await pilot.route('**/reserved-archives.js*',route=>route.fulfill({
@@ -65,7 +65,7 @@ async function main(){
     await pilot.locator('#results .card, #results tbody tr').first().waitFor();
     assert(await pilot.locator('#reservedArchiveHome').isHidden());
     assert.equal(await pilot.getByText('Consulter le scan réservé',{exact:true}).count(),0);
-    pilotConfig={library,documents:{}};
+    pilotConfig={library:library+'/Forms/AllItems.aspx',documents:{}};
     await pilot.reload();
     await pilot.locator('#results .card, #results tbody tr').first().waitFor();
     assert.equal(await pilot.getByRole('link',{name:'Archives réservées'}).getAttribute('href'),library+'/Forms/AllItems.aspx');
