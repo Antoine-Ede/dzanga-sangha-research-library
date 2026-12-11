@@ -1,21 +1,24 @@
 # État vérifié — clôture du 24 octobre 2026
 
-## Pilote SharePoint pour les archives APDS — 9 décembre 2026
+## Pilote SharePoint pour les archives APDS — 11 décembre 2026
 
-Sur la branche dédiée, le [lot 023](tasks/023-sharepoint-archives.md) ajoute
-une entrée générale et des liens par notice, configurables indépendamment
-des métadonnées Zotero. La configuration livrée est vide. Les essais locaux
-utilisent des notices fictives et une destination simulée. La preuve locale
-du contrôle commun est dans `.local/verification.json`.
+Sur la branche de test, « Archives réservées » ouvre « APDS Archives Pilote ».
+Lors du contrôle manuel du 11 décembre, le clic depuis le catalogue servi en
+local a ouvert la bibliothèque dans un nouvel onglet de la session WWF. La
+visionneuse SharePoint a affiché le PDF fictif et son repère « ACACIA 27 ».
+Le fichier témoin se trouve uniquement dans le pilote. Aucune notice Zotero
+ne lui est associée. Le contrôle automatisé distinct emploie des fixtures.
 
-Le responsable a fourni l'adresse d'une copie du fonds. La vue a répondu HTTP 401
-à une requête HEAD anonyme, sans consultation des fichiers. Le pilote accepte
-le format de cette adresse. L'URL réelle est conservée hors Git.
+Le pilote dispose d'autorisations uniques. Le contrôle nominatif a confirmé
+le contrôle total de l'administrateur via le groupe des propriétaires. Une
+requête anonyme sur le PDF a reçu HTTP 401. La bibliothèque contenant la
+copie du fonds est distincte du pilote.
 
-Étape institutionnelle en attente : confirmer quota, coût nul et invitations
-externes, puis tester le PDF témoin avec deux lecteurs. L'autorisation réside
-dans les permissions SharePoint. Les contrôles locaux et l'auto-revue ne
-valident ni ces permissions ni la revue utilisateur de l'interface.
+Le responsable confirme utiliser SharePoint sans paiement supplémentaire.
+Le test de lecture puis de révocation d'un lecteur attend un deuxième compte.
+La capacité disponible pour les scans réels reste à vérifier avant leur ajout.
+Pour masquer le bouton, vider `library` dans `reserved-archives.js`.
+[Procédure du pilote](tasks/023-sharepoint-archives.md).
 
 ## Rapprochement des prépublications sur les gorilles — 18 novembre 2026
 

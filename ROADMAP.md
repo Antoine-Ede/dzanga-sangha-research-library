@@ -85,11 +85,11 @@ la source de vérité ; aucune clé ne doit apparaître dans le site.
 
 ### 5. Reprendre séparément les archives APDS
 
-Priorité du 9 décembre 2026 : tester l'accès au fonds commun avec le SharePoint
-institutionnel, sous condition de coût supplémentaire nul. La [fiche du pilote
-023](docs/tasks/023-sharepoint-archives.md) décrit la configuration du site,
-le test sur PDF fictif et le retrait des accès. Attendre la confirmation du
-quota, des invitations externes et des contrôles de lecture avant activation.
+Le parcours du catalogue local au PDF fictif du pilote SharePoint a été
+vérifié avec le compte administrateur le 11 décembre 2026. Dès qu'un second
+compte est disponible, tester la lecture sur invitation puis sa révocation.
+Vérifier le quota avant d'ajouter des scans réels. Voir la [fiche du pilote
+023](docs/tasks/023-sharepoint-archives.md).
 
 La curation du fonds se poursuit séparément depuis les registres privés.
 Appliquer la décision D005 : tri proportionné, contrôle
