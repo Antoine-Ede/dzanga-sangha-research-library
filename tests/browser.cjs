@@ -90,7 +90,28 @@ async function main(){
     const destination=await pilotPopup;await destination.waitForLoadState();
     assert.equal(destination.url(),destinationUrl);
     assert.match(await destination.locator('body').innerText(),/Document fictif/);
-    await destination.close();await pilot.close();
+    await destination.close();
+    pilotConfig.documents={};
+    await pilot.reload();
+    await pilot.locator('#libraryTab:enabled').waitFor();
+    const loadIndex=rows=>pilot.locator('#scanIndex').setInputFiles({
+      name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))
+    });
+    const scan=pilot.getByRole('link',{name:'Consulter le scan réservé'});
+    await loadIndex([['SYNTHARCH','APDS-999','Étude A/test.pdf']]);
+    await scan.waitFor();
+    assert.equal(await scan.getAttribute('href'),library+'/Forms/AllItems.aspx?id='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A/test.pdf')+'&parent='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A'));
+    await pilot.locator('#helpTab').click();
+    await pilot.locator('#forgetScans').click();
+    await pilot.locator('#libraryTab').click();
+    assert.equal(await scan.count(),0);
+    await loadIndex([['SYNTHARCH','APDS-002','Étude A/test.pdf']]);
+    await pilot.locator('#scanStatus').filter({hasText:'0 notice'}).waitFor({state:'attached'});
+    assert.equal(await scan.count(),0);
+    await loadIndex([['SYNTHARCH','APDS-999','../test.pdf']]);
+    await pilot.locator('#scanStatus').filter({hasText:'Index invalide'}).waitFor({state:'attached'});
+    assert.equal(await scan.count(),0);
+    await pilot.close();
     for(const view of ['cards','list','table']){
       await page.locator('#resultView').selectOption(view);
       const pdf=page.locator('#results a.document-pdf');
@@ -115,14 +136,14 @@ async function main(){
       assert.equal(destination.url(),'https://example.org/public-copy.pdf');
       assert.equal(await destination.locator('p').innerText(),'Synthetic PDF destination');
       await destination.close();
-      const archive=page.locator('#results .archive-info').filter({hasText:'APDS-DEMO'});
+      const archive=page.locator('#results .archive-info').filter({hasText:'APDS-999'});
       const summary=archive.locator('summary');
       assert.equal(await archive.locator('details').getAttribute('open'),null);
       let visible=await archive.innerText();
       assert(!visible.includes('Access verification'));
       assert(visible.includes('À préciser :'));
       assert(visible.includes('Original sensible : consultation encadrée aux APDS.'));
-      assert.equal((visible.match(/APDS-DEMO/g)||[]).length,1);
+      assert.equal((visible.match(/APDS-999/g)||[]).length,1);
       await summary.focus();await page.keyboard.press('Enter');
       await page.locator('#results details[open]').waitFor();
       assert((await archive.innerText()).includes('Réserve spécifique : annexe absente.'));

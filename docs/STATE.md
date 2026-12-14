@@ -1,5 +1,17 @@
 # État vérifié — clôture du 24 octobre 2026
 
+## Liens vers le fonds existant — 14 décembre 2026
+
+Le pilote a été publié sur main (6a1c4d2). Sur codex/apds-existing-links,
+le bouton général vise la bibliothèque existante. Les chemins des 170 PDF
+correspondent à l’inventaire local par empreinte de la liste des chemins,
+sans comparaison des octets. 118 identifiants de notice uniques correspondent
+à des originaux canoniques. Un PDF a été prévisualisé avec la session WWF.
+L’index reste privé, hors dépôt. Aucun changement de droits. Tester la
+révocation avec un deuxième compte avant toute extension des accès.
+Pour revenir au pilote, rétablir les fichiers de la version 6a1c4d2.
+Voir [la fiche 023](tasks/023-sharepoint-archives.md).
+
 ## Pilote SharePoint pour les archives APDS — 11 décembre 2026
 
 Sur la branche de test, « Archives réservées » ouvre « APDS Archives Pilote ».

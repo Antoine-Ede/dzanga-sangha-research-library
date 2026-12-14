@@ -140,8 +140,62 @@ function archiveLibrary() {
   return /^https:\/\/[a-z0-9-]+\.sharepoint\.com\/sites\/[a-z0-9_-]+\/[a-z0-9_-]+(?:%20[a-z0-9_-]+)*$/i.test(root) ? root : '';
 }
 
+let privateScans = new Map();
+
+function readScanIndex(rows, items) {
+  if (!Array.isArray(rows) || !rows.length) throw Error();
+  const locations = new Map(items.map(i => [i.key, i.data.archiveLocation]));
+  const scans = new Map();
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 3) throw Error();
+    const [key, location, path] = row;
+    if (typeof key !== 'string' || scans.has(key) || typeof location !== 'string' ||
+        !/^APDS-\d{3}$/.test(location) || typeof path !== 'string' ||
+        !/\.pdf$/i.test(path) || /[\\%?#\x00-\x1f]/.test(path) ||
+        path.split('/').some(s => !s || s === '.' || s === '..')) throw Error();
+    if (locations.get(key) === location) scans.set(key, path);
+  }
+  return scans;
+}
+
+function setupScanIndex() {
+  const input = $('scanIndex'), forget = $('forgetScans');
+  const update = (scans, message) => {
+    privateScans = scans;
+    input.value = '';
+    forget.hidden = !scans.size;
+    $('scanStatus').textContent = message;
+    // Remove stale links even in inactive views.
+    render();
+    renderCommunication();
+  };
+  input.disabled = false;
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    input.disabled = forget.disabled = true;
+    try {
+      if (file.size > 1000000) throw Error();
+      const rows = JSON.parse(await file.text());
+      const scans = readScanIndex(rows, state.items);
+      update(scans, scans.size + ' notice(s) reliée(s) sur ' + rows.length + ' entrées.');
+    } catch {
+      update(new Map(), 'Index invalide. Aucun lien privé chargé.');
+    } finally {
+      input.disabled = forget.disabled = false;
+    }
+  };
+  forget.onclick = () => update(new Map(), 'Liens privés retirés.');
+}
+
 function reservedScanLink(item) {
   const library = archiveLibrary();
+  if (library && privateScans.has(item.key)) {
+    const path = decodeURIComponent(new URL(library).pathname) + '/' + privateScans.get(item.key);
+    const href = library + '/Forms/AllItems.aspx?id=' + encodeURIComponent(path) +
+      '&parent=' + encodeURIComponent(path.slice(0, path.lastIndexOf('/')));
+    return `<a class="document-source" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Consulter le scan réservé</a>`;
+  }
   const documents = globalThis.reservedArchives?.documents;
   if (!library || !documents || !Object.hasOwn(documents, item.key)) return '';
   const id = documents[item.key];
@@ -488,6 +542,7 @@ async function init() {
     state.items=raw.filter(i=>!["note","attachment","annotation"].includes(i.data.itemType));
 
     updateStats(); populateFilters();populateCommunicationFilters();restoreSearch();state.ready=true;
+    if (library) setupScanIndex();
     for(const section of ['library','reports','analysis','communication','quality'])$(section+'Tab').disabled=false;
     applyFilters();
     $("status").style.display="none";

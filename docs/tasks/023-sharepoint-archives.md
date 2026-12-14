@@ -1,5 +1,22 @@
 # 023 — Consultation des scans réservés depuis le catalogue
 
+## Fonds existant — 14 décembre 2026
+
+Le responsable demande de réutiliser les fichiers en place. Le bouton général
+ouvre la bibliothèque existante. Pour les liens individuels, choisir dans
+Guide un index JSON privé, tableau de triplets [clé Zotero, cote APDS, chemin
+relatif du PDF]. Conserver cet index avec les mêmes restrictions que les noms
+des scans. Ne jamais le déposer dans Git ou Zotero public. Les deux identifiants
+doivent correspondre à la notice actuelle. Le navigateur construit uniquement
+des liens vers la bibliothèque configurée, avec le dossier parent pour la
+prévisualisation. Retirer les liens ou recharger pour vider l’index en mémoire.
+Les URL ouvertes peuvent rester dans l’historique du navigateur.
+
+Contrôler les chemins après chaque renommage, le rejet des chemins invalides,
+la suppression des liens et la prévisualisation réelle. Les droits du pilote
+ne s’appliquent pas au fonds existant. Ne pas inviter de lecteurs sur cette
+base. Le mode UUID documenté plus bas concerne le pilote historique.
+
 ## Livraison locale
 
 Le responsable souhaite un fonds commun sur invitation, sans dépense supplémentaire. GitHub Pages présente les notices publiques de Zotero. SharePoint vérifie l'identité et les droits à chaque ouverture du document. La version locale doit permettre de tester le parcours avec un PDF fictif et de désactiver tous les liens en vidant la configuration. Les vues cartes, liste, tableau, les routes publiques de lecture et les statistiques d'accès restent à vérifier avec les tests du dépôt.
