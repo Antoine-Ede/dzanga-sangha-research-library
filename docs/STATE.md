@@ -4,8 +4,10 @@
 
 Sur codex/apds-existing-links, le Guide propose la mémorisation chiffrée
 sur appareil personnel. Le déverrouillage reste volontaire à chaque visite.
-Le contrôle SharePoint en lecture seule confirme un héritage du site parent.
-Faire valider le périmètre des droits avant diffusion de l’index. Les accès
+La bibliothèque dispose désormais de droits propres. Le contrôle nominatif
+SharePoint confirme le contrôle total du responsable et la lecture seule
+des deux autres membres. La lecture permet le téléchargement. Vérifier
+la composition des groupes lors de futures invitations. Les accès
 particuliers aux fichiers et la révocation restent à vérifier. Tests sur
 données fictives et retour arrière dans la [fiche 023](tasks/023-sharepoint-archives.md).
 
@@ -16,7 +18,7 @@ le bouton général vise la bibliothèque existante. Les chemins des 170 PDF
 correspondent à l’inventaire local par empreinte de la liste des chemins,
 sans comparaison des octets. 118 identifiants de notice uniques correspondent
 à des originaux canoniques. Un PDF a été prévisualisé avec la session WWF.
-L’index reste privé, hors dépôt. Aucun changement de droits. Tester la
+L’index reste privé, hors dépôt. Tester la
 révocation avec un deuxième compte avant toute extension des accès.
 Pour revenir au pilote, rétablir les fichiers de la version 6a1c4d2.
 Voir [la fiche 023](tasks/023-sharepoint-archives.md).
