@@ -1,5 +1,29 @@
 # 023 — Consultation des scans réservés depuis le catalogue
 
+## Mémorisation facultative — 14 décembre 2026
+
+Le lecteur souhaite retrouver les liens sans resélectionner le JSON.
+Dans Guide, charger le fichier puis choisir une phrase unique et « Chiffrer
+et mémoriser » sur un appareil personnel. Aux visites suivantes, déverrouiller
+dans Guide. Par défaut, aucune sauvegarde. Le navigateur conserve dans
+localStorage une copie chiffrée des correspondances reconnues (AES-GCM 256,
+sel et vecteur aléatoires, PBKDF2 SHA-256, 600 000 itérations). La phrase
+reste hors du stockage de l’application. Le site vérifie de nouveau les cotes
+Zotero à chaque déverrouillage. Effacer la copie avant de mémoriser une mise
+à jour. Conserver le fichier source sous contrôle APDS.
+
+Les autres pages de même origine peuvent lire le bloc chiffré. Une phrase faible
+est exposée aux essais hors ligne. Le code exécuté dans la page déverrouillée
+peut lire les noms. L’effacement du stockage, le changement de profil et la
+perte de la phrase imposent de recharger le JSON. Le retrait des droits
+SharePoint ne supprime aucune copie locale des noms ni l’historique.
+Le chiffrement ne confère aucun droit sur les scans.
+
+Vérifier dans tests/browser.cjs le mode temporaire, le refus après altération,
+la mauvaise phrase, la restauration après rechargement et la suppression.
+Pour revenir au mode temporaire, effacer la copie sur chaque navigateur
+avant de rétablir d8c0e14.
+
 ## Fonds existant — 14 décembre 2026
 
 Le responsable demande de réutiliser les fichiers en place. Le bouton général

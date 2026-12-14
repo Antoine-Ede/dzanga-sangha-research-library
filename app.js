@@ -158,34 +158,111 @@ function readScanIndex(rows, items) {
   return scans;
 }
 
+// Version 1 binds the encrypted index to this catalogue and library.
+async function scanCipher(phrase, scope, stored, rows) {
+  const encode = value => new TextEncoder().encode(value);
+  const bytes = value => Uint8Array.from(atob(value), c => c.charCodeAt(0));
+  const base64 = value => {
+    let text = '';
+    for (const byte of new Uint8Array(value)) text += String.fromCharCode(byte);
+    return btoa(text);
+  };
+  const random = length => crypto.getRandomValues(new Uint8Array(length));
+  const salt = stored ? bytes(stored.salt) : random(16);
+  const iv = stored ? bytes(stored.iv) : random(12);
+  if (salt.length !== 16 || iv.length !== 12) throw Error();
+  const material = await crypto.subtle.importKey('raw', encode(phrase), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt, iterations:600000, hash:'SHA-256'}, material,
+    {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  const params = {name:'AES-GCM', iv, additionalData:encode(scope)};
+  if (stored) {
+    const plain = await crypto.subtle.decrypt(params, key, bytes(stored.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  const data = await crypto.subtle.encrypt(params, key, encode(JSON.stringify(rows)));
+  return {salt:base64(salt), iv:base64(iv), data:base64(data)};
+}
+
 function setupScanIndex() {
-  const input = $('scanIndex'), forget = $('forgetScans');
-  const update = (scans, message) => {
+  const input = $('scanIndex'), forget = $('forgetScans'), status = $('scanStatus');
+  const phrase = $('scanPhrase'), save = $('saveIndex'), unlock = $('unlockIndex'), erase = $('eraseIndex');
+  const scope = 'apds-index-v1:' + archiveLibrary();
+  let rows = null, saved = false, pending = false;
+  const controls = () => {
+    let available = false;
+    try {
+      saved = localStorage.getItem(scope) !== null;
+      available = !!window.crypto?.subtle;
+    } catch { saved = false; }
+    $('scanVault').hidden = !saved && !(available && rows);
+    save.hidden = saved || !available || !rows;
+    unlock.hidden = !saved || !!rows || !available;
+    erase.hidden = !saved;
+    phrase.disabled = pending || (save.hidden && unlock.hidden);
+    forget.hidden = !rows;
+    forget.textContent = saved ? 'Retirer les liens de cet onglet' : 'Retirer les liens privés';
+    for (const el of [input, forget, save, unlock, erase]) el.disabled = pending;
+  };
+  const update = (data, message) => {
+    const scans = data ? readScanIndex(data, state.items) : new Map();
     privateScans = scans;
-    input.value = '';
-    forget.hidden = !scans.size;
-    $('scanStatus').textContent = message;
-    // Remove stale links even in inactive views.
+    rows = scans.size ? data.filter(([key]) => scans.has(key)) : null;
+    input.value = phrase.value = '';
+    status.textContent = message || scans.size + ' notice(s) reliée(s) sur ' + data.length + ' entrées.';
     render();
     renderCommunication();
+    controls();
   };
-  input.disabled = false;
-  input.onchange = async () => {
+  const run = async (action, failure) => {
+    if (pending) return;
+    pending = true;
+    const value = phrase.value;
+    phrase.value = '';
+    controls();
+    try { await action(value); }
+    catch { status.textContent = failure; }
+    finally { pending = false; controls(); }
+  };
+  input.onchange = () => {
     const file = input.files[0];
     if (!file) return;
-    input.disabled = forget.disabled = true;
-    try {
+    run(async () => {
+      update(null, 'Lecture de l’index…');
       if (file.size > 1000000) throw Error();
-      const rows = JSON.parse(await file.text());
-      const scans = readScanIndex(rows, state.items);
-      update(scans, scans.size + ' notice(s) reliée(s) sur ' + rows.length + ' entrées.');
-    } catch {
-      update(new Map(), 'Index invalide. Aucun lien privé chargé.');
-    } finally {
-      input.disabled = forget.disabled = false;
-    }
+      update(JSON.parse(await file.text()));
+    }, 'Index invalide. Aucun lien privé chargé.');
   };
-  forget.onclick = () => update(new Map(), 'Liens privés retirés.');
+  save.onclick = () => run(async value => {
+    if (value.trim().length < 16) {
+      status.textContent = 'Choisissez une phrase de 16 caractères minimum.';
+      return;
+    }
+    const encrypted = await scanCipher(value, scope, null, rows);
+    if (!rows || localStorage.getItem(scope) !== null) throw Error();
+    localStorage.setItem(scope, JSON.stringify(encrypted));
+    status.textContent = 'Copie chiffrée enregistrée dans ce navigateur.';
+  }, 'Enregistrement impossible. Les liens restent disponibles dans cet onglet.');
+  unlock.onclick = () => run(async value => {
+    const stored = localStorage.getItem(scope);
+    if (!stored) throw Error();
+    const data = await scanCipher(value, scope, JSON.parse(stored));
+    if (stored !== localStorage.getItem(scope)) throw Error();
+    update(data);
+  }, 'Déverrouillage impossible. Vérifiez la phrase ou rechargez le fichier.');
+  forget.onclick = () => update(null, 'Liens privés retirés.');
+  erase.onclick = () => run(() => {
+    localStorage.removeItem(scope);
+    update(null, 'Copie chiffrée et liens privés retirés.');
+  }, 'Effacement impossible. Vérifiez les paramètres du navigateur.');
+  window.addEventListener('storage', event => {
+    if (event.key === scope || event.key === null) update(null, 'Stockage modifié dans un autre onglet.');
+  });
+  window.addEventListener('pagehide', () => {
+    phrase.value = '';
+    if (rows) update(null, 'Liens privés retirés.');
+  });
+  controls();
 }
 
 function reservedScanLink(item) {

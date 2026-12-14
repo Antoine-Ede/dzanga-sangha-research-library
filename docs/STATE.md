@@ -1,5 +1,14 @@
 # État vérifié — clôture du 24 octobre 2026
 
+## Index chiffré facultatif — 14 décembre 2026
+
+Sur codex/apds-existing-links, le Guide propose la mémorisation chiffrée
+sur appareil personnel. Le déverrouillage reste volontaire à chaque visite.
+Le contrôle SharePoint en lecture seule confirme un héritage du site parent.
+Faire valider le périmètre des droits avant diffusion de l’index. Les accès
+particuliers aux fichiers et la révocation restent à vérifier. Tests sur
+données fictives et retour arrière dans la [fiche 023](tasks/023-sharepoint-archives.md).
+
 ## Liens vers le fonds existant — 14 décembre 2026
 
 Le pilote a été publié sur main (6a1c4d2). Sur codex/apds-existing-links,

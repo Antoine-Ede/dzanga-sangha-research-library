@@ -67,10 +67,19 @@
       <section id="help-pdfs" class="help-section">
         <h3>Ouvrir le PDF d’une archive</h3>
         <div id="reservedArchiveHelp" hidden>
-          <p>« Archives réservées » ouvre la Bibliothèque APDS selon vos droits SharePoint. Pour afficher « Consulter le scan réservé » sur les notices, choisissez l’index JSON fourni par le responsable APDS. Ce fichier confidentiel reste dans cet onglet jusqu’au rechargement. SharePoint vérifie vos droits à l’ouverture du PDF.</p>
+          <p>« Archives réservées » ouvre la Bibliothèque APDS selon vos droits SharePoint. Pour afficher « Consulter le scan réservé » sur les notices, choisissez l’index JSON fourni par le responsable APDS. Par défaut, les liens disparaissent au rechargement. SharePoint vérifie vos droits à l’ouverture du PDF.</p>
           <label for="scanIndex">Index privé des scans APDS</label>
           <input id="scanIndex" type="file" accept=".json" disabled>
           <button type="button" id="forgetScans" hidden>Retirer les liens privés</button>
+          <div id="scanVault" hidden>
+            <p>Sur votre appareil personnel, vous pouvez enregistrer une copie chiffrée de l’index dans ce navigateur. À la prochaine visite, revenez ici et déverrouillez-la avec votre phrase secrète. Utilisez une phrase unique de 16 caractères minimum, différente de votre mot de passe WWF.</p>
+            <label for="scanPhrase">Phrase secrète de l’index</label>
+            <input id="scanPhrase" type="password" autocomplete="off" maxlength="256">
+            <button type="button" id="saveIndex" hidden>Chiffrer et mémoriser</button>
+            <button type="button" id="unlockIndex" hidden>Déverrouiller l’index</button>
+            <button type="button" id="eraseIndex" hidden>Effacer la copie de ce navigateur</button>
+            <p>En cas d’oubli, effacez la copie et choisissez à nouveau le fichier. Fermez les autres onglets après consultation. Les adresses des PDF consultés peuvent rester dans l’historique.</p>
+          </div>
           <p id="scanStatus" role="status"></p>
         </div>
         <p>Lorsqu’une copie publique validée est disponible, cliquez directement sur le <strong>titre</strong> ou sur <strong>Consulter le PDF</strong> dans les résultats. Le document s’ouvre dans un nouvel onglet ou se télécharge selon le navigateur. Cela comprend les copies publiques hébergées par ce projet ; les fichiers privés restés sur un ordinateur ne sont pas accessibles depuis le site public. Le lien <strong>Notice Zotero</strong> reste distinct pour consulter les informations bibliographiques.</p>
@@ -211,6 +220,6 @@
   <script src="quality.js?v=20261009-curation"></script>
   <script src="analytics.js?v=20261118-corpus"></script>
   <script src="reserved-archives.js?v=20261214-library"></script>
-  <script src="app.js?v=20261214-library"></script>
+  <script src="app.js?v=20261214-vault"></script>
 </body>
 </html>
