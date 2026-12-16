@@ -1,5 +1,21 @@
 # 023 — Consultation des scans réservés depuis le catalogue
 
+## Accès direct aux scans — 16 décembre 2026
+
+Le responsable accepte la visibilité des 119 chemins de fichiers et gère les
+invitations dans SharePoint. Ce choix remplace le chargement manuel et le
+coffre local décrits dans les sections historiques suivantes. Aucun PDF ni
+jeton de partage dans les nouveaux liens. Les chemins publiés resteront dans
+l’historique Git. Une ancienne copie chiffrée éventuelle reste dans les données
+locales du navigateur, sans utilisation par le site.
+
+Les 119 couples clé Zotero et cote APDS ont été rapprochés du catalogue
+public. Ouverture authentifiée testée sur APDS-041, APDS-042 et APDS-131.
+Une cote différente masque le bouton. Après déplacement ou renommage,
+mettre à jour le chemin relatif dans reserved-archives.js. Tester ensuite
+avec un lecteur invité puis révoqué. Pour rétablir l’interface précédente,
+annuler le commit des liens directs. Gérer les droits dans SharePoint.
+
 ## Mémorisation facultative — 14 décembre 2026
 
 Le lecteur souhaite retrouver les liens sans resélectionner le JSON.

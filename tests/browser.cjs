@@ -92,80 +92,22 @@ async function main(){
     assert.match(await destination.locator('body').innerText(),/Document fictif/);
     await destination.close();
     pilotConfig.documents={};
-    await pilot.reload();
-    await pilot.locator('#libraryTab:enabled').waitFor();
-    const loadIndex=rows=>pilot.locator('#scanIndex').setInputFiles({
-      name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(rows))
-    });
     const scan=pilot.getByRole('link',{name:'Consulter le scan réservé'});
-    await loadIndex([['SYNTHARCH','APDS-999','Étude A/test.pdf']]);
-    await scan.waitFor();
-    assert.equal(await scan.getAttribute('href'),library+'/Forms/AllItems.aspx?id='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A/test.pdf')+'&parent='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A'));
-    await pilot.locator('#helpTab').click();
-    await pilot.locator('#forgetScans').click();
-    await pilot.locator('#reportsTab').click();
-    assert.equal(await scan.count(),0);
-    await loadIndex([['SYNTHARCH','APDS-002','Étude A/test.pdf']]);
-    await pilot.locator('#scanStatus').filter({hasText:'0 notice'}).waitFor({state:'attached'});
-    assert.equal(await scan.count(),0);
-    await loadIndex([['SYNTHARCH','APDS-999','../test.pdf']]);
-    await pilot.locator('#scanStatus').filter({hasText:'Index invalide'}).waitFor({state:'attached'});
-    assert.equal(await scan.count(),0);
-    const vaultKey='apds-index-v1:'+library;
-    const saved=()=>pilot.evaluate(key=>localStorage.getItem(key),vaultKey);
-    assert.equal(await saved(),null);
-    const guide=()=>pilot.locator('#helpTab').click();
-    const status=text=>pilot.locator('#scanStatus').filter({hasText:text}).waitFor({timeout:5000});
-    const phrase=pilot.locator('#scanPhrase');
-    const example='Exemple fictif pour le test du navigateur';
-    await guide();
-    await loadIndex([['SYNTHARCH','APDS-999','Étude A/test.pdf']]);
-    await status('1 notice');
-    await pilot.setViewportSize({width:390,height:844});
-    assert(await pilot.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-    await phrase.fill('court');
-    await pilot.locator('#saveIndex').click();
-    await status('16 caractères');
-    assert.equal(await saved(),null);
-    await phrase.fill(example);
-    await pilot.locator('#saveIndex').click();
-    await status('Copie chiffrée enregistrée');
-    assert.equal(await phrase.inputValue(),'');
-    const blob=await saved();
-    for(const v of [example,'SYNTHARCH','APDS-999','test.pdf'])assert(!blob.includes(v));
-    await pilot.reload();
-    await pilot.locator('#libraryTab:enabled').waitFor();
-    await pilot.locator('#reportsTab').click();
-    assert.equal(await scan.count(),0);
-    await guide();
-    await phrase.fill('autre phrase, accès refusé');
-    await pilot.locator('#unlockIndex').click();
-    await status('Déverrouillage impossible');
-    assert.equal(await saved(),blob);
-    await phrase.fill(example);
-    await pilot.locator('#unlockIndex').click();
-    await status('1 notice');
-    await pilot.locator('#reportsTab').click();
-    assert.equal(await scan.count(),1);
-    await guide();
-    await pilot.locator('#eraseIndex').click();
-    await status('Copie chiffrée et liens privés retirés');
-    assert.equal(await saved(),null);
-    await pilot.locator('#reportsTab').click();
-    assert.equal(await scan.count(),0);
-    const damaged=JSON.parse(blob);
-    damaged.data=(damaged.data.startsWith('A')?'B':'A')+damaged.data.slice(1);
-    await pilot.evaluate(([key,v])=>localStorage.setItem(key,v),[vaultKey,JSON.stringify(damaged)]);
-    await pilot.reload();
-    await pilot.locator('#reportsTab:enabled').waitFor();
-    await guide();
-    await phrase.fill(example);
-    await pilot.locator('#unlockIndex').click();
-    await status('Déverrouillage impossible');
-    await pilot.locator('#reportsTab').click();
-    assert.equal(await scan.count(),0);
-    await guide();
-    await pilot.locator('#eraseIndex').click();
+    for(const [id,file,expected] of [
+      ['APDS-999','Étude A/test.pdf',1],
+      ['APDS-998','Étude A/test.pdf',0],
+      ['APDS-999','../test.pdf',0],
+      ['APDS-999','test?share=abc.pdf',0]
+    ]){
+      pilotConfig.paths=[['SYNTHARCH',id,file]];
+      await pilot.reload();
+      await pilot.locator('#reportsTab:enabled').click();
+      assert.equal(await scan.count(),expected);
+      if(expected) {
+        assert.equal(await scan.getAttribute('href'),library+'/Forms/AllItems.aspx?id='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A/test.pdf')+'&parent='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A'));
+        assert.equal(await pilot.locator('#scanIndex,#scanPhrase').count(),0);
+      }
+    }
     await pilot.close();
     for(const view of ['cards','list','table']){
       await page.locator('#resultView').selectOption(view);
