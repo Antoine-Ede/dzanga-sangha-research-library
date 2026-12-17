@@ -6,7 +6,7 @@
   <meta name="description" content="Bibliothèque scientifique publique des Aires Protégées de Dzanga-Sangha.">
   <title>Dzanga Sangha Library</title>
   <link rel="icon" type="image/png" href="assets/ds-logo-transp-schwarz.png">
-  <link rel="stylesheet" href="styles.css?v=20261217-filtres">
+  <link rel="stylesheet" href="styles.css?v=20261217-analyse">
 </head>
 <body>
   <div class="brand-header"><div class="wrap"><a class="brand-name" href="https://dzanga-sangha.org/" target="_blank" rel="noopener"><img class="brand-logo" src="assets/ds-logo-transp-schwarz.png" alt="" width="147" height="157"><span class="brand-wordmark">Dzanga-Sangha <span>Aires protégées</span></span></a><span class="brand-context">Recherche & connaissances</span></div></div>
@@ -68,6 +68,7 @@
       <section class="help-section">
         <h3>Où chercher ?</h3>
         <p>Utilisez « Publications scientifiques » pour les articles et thèses, « Rapports techniques » pour les bilans et les plans, et « Communication » pour les médias. Dans « Analyse bibliographique », « Voir les jeux de données » donne accès aux données. Le Guide reste disponible si Zotero est indisponible.</p>
+        <p>Dans « Analyse bibliographique », laissez les deux bornes vides pour inclure les notices sans année. Une période utilise les années de publication, bornes comprises. Dans « Couverture », croisez par exemple les taxons avec les sites. Sélectionnez un nombre pour voir les notices correspondantes et les exporter. La part ouverte utilise tous les articles de revue sélectionnés, y compris ceux dont l’accès est inconnu.</p>
         <p>Exemple : dans « Rapports techniques », choisissez « Scan réservé sur SharePoint » sous « Document », puis saisissez une cote comme APDS-041 ou un mot du titre. « Lien PDF direct » repère une adresse PDF, sans garantie d’accès. Pour une recherche scientifique, commencez à saisir le nom d’un auteur et choisissez une suggestion ou ouvrez « Filtres avancés » pour choisir une revue.</p>
         <p>Les recherches sont conservées séparément pendant la navigation entre onglets. « Tout effacer » réinitialise la recherche courante. « Copier le lien » partage les critères de cette recherche. Les chiffres en haut suivent les résultats affichés. L’analyse dispose de son propre choix de corpus.</p>
         <p>« Ouvert » et « Restreint » décrivent l’accès déclaré dans Zotero. « Non renseigné » indique une absence de classement et « À vérifier » des statuts contradictoires. Un original peut rester réservé alors qu’une copie expurgée est ouverte. Pour signaler une erreur, transmettez au responsable le lien « Notice Zotero » et la correction avec sa source.</p>
@@ -186,14 +187,44 @@
         <div><p class="section-eyebrow">Comprendre le corpus</p><h2 id="analysisHeading">Analyses bibliographiques</h2><p id="analysisCount" role="status"></p></div>
         <div><button id="browseDatasets" type="button">Voir les jeux de données</button> <a href="?section=browse&amp;category=other">Voir les autres documents</a></div>
       </div>
-      <div class="analysis-toolbar"><label class="analysis-selector">Corpus analysé <select id="analysisCategory"><option value="">Toute la bibliothèque</option><option value="research">Publications scientifiques et thèses</option><option value="reports">Rapports techniques</option><option value="datasets">Jeux de données et protocoles</option><option value="communication">Communication</option><option value="other">Autres documents</option></select></label><nav aria-label="Sections des analyses"><a href="#analysisOverview">Chronologie</a> · <a href="#analysisCorpus">Sujets et auteurs</a> · <a href="#communicationAnalysisHeading">Médias</a> · <a href="#qualityPanel">Qualité</a></nav></div>
+      <div class="analysis-toolbar"><label class="analysis-selector">Corpus analysé <select id="analysisCategory"><option value="">Toute la bibliothèque</option><option value="research">Publications scientifiques et thèses</option><option value="reports">Rapports techniques</option><option value="datasets">Jeux de données et protocoles</option><option value="communication">Communication</option><option value="other">Autres documents</option></select></label>
+        <label class="analysis-selector">De<select id="analysisFrom"><option value="">Début du corpus</option></select></label>
+        <label class="analysis-selector">À<select id="analysisTo"><option value="">Fin du corpus</option></select></label>
+        <button type="button" id="analysisReset">Réinitialiser</button>
+        <nav aria-label="Sections des analyses"><a href="#analysisOverview">Chronologie</a> · <a href="#articles">Accès des articles</a> · <a href="#coverageGrid">Couverture</a> · <a href="#analysisCorpus">Sujets et auteurs</a> · <a href="#communicationAnalysisHeading">Médias</a> · <a href="#qualityPanel">Qualité</a></nav></div>
+      <p role="status" id="periodNotice"></p>
       <button id="qualityTab" type="button" aria-controls="qualityPanel" aria-pressed="false">Qualité des notices</button>
       <p class="analysis-note">Ces indicateurs décrivent les notices publiques Zotero, pas l’ensemble des recherches menées à Dzanga-Sangha. Les dates sont celles des documents, pas nécessairement celles du terrain.</p>
       <div id="analysisInsight" class="analysis-insight" role="status"></div>
       <section id="analysisOverview" class="analysis-view" aria-label="Synthèse des analyses">
         <div id="analysisSummary" class="analysis-summary"></div>
-        <section class="analysis-card analysis-wide"><h3>Production documentée au fil du temps</h3><p>Chaque barre représente les documents du corpus sélectionné. Cliquez sur une année pour l’ouvrir dans la bibliothèque ; le tableau détaille les catégories.</p><div id="publicationTimeline"></div></section>
+        <section class="analysis-card analysis-wide"><h3>Production documentée au fil du temps</h3><p>Chaque barre représente les documents du corpus sélectionné. Choisissez une année pour consulter et exporter les notices comptées.</p><div id="publicationTimeline"></div></section>
       </section>
+      <section class="analysis-card explorer" id="articles" aria-labelledby="articlesHeading">
+        <h3 id="articlesHeading">Accès aux articles de revue</h3>
+        <p>Les statuts proviennent de Zotero. Les liens et les droits de redistribution ne sont pas vérifiés ici. Les thèses et autres types de documents sont exclus de ce calcul.</p>
+        <div id="accessTrend"></div>
+      </section>
+      <section class="analysis-card explorer" id="coverageGrid" aria-labelledby="coverageHeading">
+        <h3 id="coverageHeading">Couverture du catalogue</h3>
+        <div class="matrix-tools">
+          <label class="analysis-selector">Comparer les<select id="axis">
+            <option value="siteFilter">Sites</option><option value="taxonFilter">Taxons</option><option value="collectionFilter">Thèmes</option>
+          </select></label>
+          <label class="analysis-selector">Par<select id="columnAxis">
+            <option value="decade">Décennie</option><option value="collectionFilter">Thème</option><option value="siteFilter">Site</option><option value="taxonFilter">Taxon</option>
+          </select></label>
+        </div>
+        <p id="matrixSummary" role="status"></p>
+        <p>Chaque cellule compte des notices distinctes. Une notice peut figurer dans plusieurs cellules. Un zéro indique qu’aucune notice de la sélection ne porte cette combinaison.</p>
+        <div id="matrix"></div>
+      </section>
+      <dialog id="recordsDialog" aria-labelledby="recordsTitle">
+        <form method="dialog"><button autofocus>Fermer</button></form>
+        <h2 id="recordsTitle"></h2><p id="recordsCount"></p>
+        <button type="button" id="recordsExport">Exporter cette sélection en CSV</button>
+        <ol id="recordsList"></ol>
+      </dialog>
       <section id="analysisCorpus" class="analysis-view" aria-label="Corpus et sujets">
         <div class="analysis-grid"><section class="analysis-card"><h3>Thèmes les plus documentés</h3><p>Une notice peut relever de plusieurs thèmes : les pourcentages ne s’additionnent pas nécessairement à 100 %.</p><div id="themeAnalysis"></div></section><section class="analysis-card"><h3>Auteurs les plus représentés</h3><p>Chaque auteur est compté une fois par document ; ce décompte ne mesure pas l’impact scientifique.</p><div id="authorAnalysis"></div></section><section class="analysis-card"><h3>Types de documents</h3><div id="typeAnalysis"></div></section><section class="analysis-card"><h3>Sites documentés</h3><p>Sites renseignés dans les tags Zotero ; plusieurs sites peuvent figurer sur une notice.</p><div id="siteAnalysis"></div></section></div>
       </section>
@@ -223,8 +254,8 @@
 
   <script src="library-model.js?v=20261118-editorial-closeout"></script>
   <script src="quality.js?v=20261217-corpus"></script>
-  <script src="analytics.js?v=20261217-corpus"></script>
+  <script src="analytics.js?v=20261217-analyse"></script>
   <script src="reserved-archives.js?v=20261215-direct"></script>
-  <script src="app.js?v=20261217-filtres"></script>
+  <script src="app.js?v=20261217-analyse"></script>
 </body>
 </html>

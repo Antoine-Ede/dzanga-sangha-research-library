@@ -1,5 +1,20 @@
 # État vérifié — 17 décembre 2026
 
+## Lot 3 — analyse interactive, branche codex/analyse-bibliographique
+
+Base locale 76772ff qui inclut les lots 1 et 2. Voir [fiche 025](tasks/025-analyse.md).
+Contrôle du 17 décembre dans l’aperçu local avec Zotero public en lecture seule.
+551 notices, 152 articles ouverts sur 232 selon les tags, 74 restreints et
+6 sans statut. Bai-Hokou sur 2010–2019 ouvre 22 notices distinctes. Depuis
+2024, la sélection donne 57 références et 5 notices Gorilla à Bai-Hokou.
+Ces comptages dépendent des métadonnées, sans vérification de gratuité.
+Une cellule décrit une cooccurrence sur une notice et ne localise pas une observation.
+
+Tests synthétiques de période, clavier, mobile, export et dédoublonnage.
+Auto-revue technique. Revue utilisateur des trois lots avant publication.
+Retour arrière local via la branche codex/guide-filtres-apds ou annulation
+du commit du lot 3. Aucun changement Zotero ou SharePoint.
+
 ## Guide et filtres — branche locale codex/guide-filtres-apds
 
 [Fiche 024](tasks/024-guide-filtres.md). Base publique fbfecf1, lot 1 en

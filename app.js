@@ -321,6 +321,9 @@ function searchUrl() {
     if($('groupYears').checked)url.searchParams.set('group','year');
   }
   if(state.section!=='library')url.searchParams.set('section',state.section);
+  if(state.section==='analysis'){
+    for(const [id,param] of Object.entries(analysisParams))if($(id).selectedIndex>0)url.searchParams.set(param,$(id).value);
+  }
   if(state.section==='analysis'&&$('analysisCategory').value)url.searchParams.set('analysis_category',$('analysisCategory').value);
   if(state.section==='communication'){
     if($('communicationSearch').value.trim())url.searchParams.set('media_q',$('communicationSearch').value.trim());
@@ -350,6 +353,9 @@ function restoreSearch() {
   const params=new URL(location.href).searchParams;
   restoreCatalogue(params);
   $('analysisCategory').value=['research','reports','datasets','communication','other'].includes(params.get('analysis_category'))?params.get('analysis_category'):'';
+  for(const [id,param] of Object.entries(analysisParams)){
+    $(id).value=Array.from($(id).options).some(o=>o.value===params.get(param))?params.get(param):$(id).options[0].value;
+  }
   $('communicationSearch').value=params.get('media_q')||'';
   for(const [id,param] of Object.entries(COMMUNICATION_FILTERS)){
     const value=params.get(param)||'';
@@ -383,7 +389,8 @@ function clearFilter(id, value='') {
 
 function analysisItems() {
   const category=$('analysisCategory').value;
-  return category ? state.items.filter(i=>LibraryModel.category(i)===category) : state.items;
+  return filterPeriod(state.items.filter(i=>!category||LibraryModel.category(i)===category),
+    $('analysisFrom').value,$('analysisTo').value);
 }
 
 function selectedItems() {
@@ -425,6 +432,7 @@ function applyFilters() {
     advanced.hidden=!advanced.querySelector('label:not([hidden])');
     renderActiveFilters();
   }
+  if($('axis').value===$('columnAxis').value)$('columnAxis').value='decade';
   const url=searchUrl();$('searchLink').href=url;history.replaceState(null,'',url);
   if(isCatalogueSection(state.section))savedSearches.set(state.section,new URL(url).searchParams);
   $('shareStatus').textContent='';
@@ -585,9 +593,11 @@ function csvCell(v) {
   return `"${s.replace(/"/g,'""')}"`;
 }
 function exportCsv() {
-  const media=state.section==='communication';
+  exportRecords(selectedItems(),state.section==='communication');
+}
+function exportRecords(records,media=false) {
   const rows=[media?['Title','Creators','Year','Format','Media','Origin','Language','Document URL','Zotero URL']:["Title","Authors","Year","Document type","Source","DOI","Collections","Tags","Zotero URL"]];
-  for (const i of selectedItems()) rows.push(media?[
+  for (const i of records) rows.push(media?[
     i.data.title,mediaCreators(i),yearOf(i),LibraryModel.mediaFormat(i),mediaSource(i),LibraryModel.mediaOrigin(i),i.data.language||'',articleUrl(i),canonicalUrl(i)
   ]:[
     i.data.title,authorNames(i).join('; '),yearOf(i),TYPE_LABELS[i.data.itemType]||i.data.itemType,sourceOf(i),doiOf(i),
@@ -619,6 +629,8 @@ async function init() {
       try { privateScans = readScanIndex(globalThis.reservedArchives.paths, state.items); }
       catch { console.warn('Liens APDS invalides. Catalogue disponible sans les scans.'); }
     }
+    const dates=[...new Set(state.items.map(yearOf).filter(Boolean))].sort();
+    for(const id of ['analysisFrom','analysisTo'])for(const year of dates)$(id).add(new Option(year,year));
     populateFilters();populateCommunicationFilters();restoreSearch();state.ready=true;
     for(const section of ['library','reports','analysis','communication','quality'])$(section+'Tab').disabled=false;
     applyFilters();
@@ -659,7 +671,16 @@ $('helpTab').addEventListener('click',()=>{
 });
 $('qualityIssue').addEventListener('change',()=>renderQuality(analysisItems()));
 $('qualityExport').addEventListener('click',exportQualityCsv);
-$('analysisCategory').addEventListener('change',applyFilters);
+const analysisParams={analysisFrom:'since',analysisTo:'until',axis:'rows',columnAxis:'columns'};
+for(const id of ['analysisCategory',...Object.keys(analysisParams)])$(id).addEventListener('change',()=>{
+  if($('axis').value===$('columnAxis').value)$('columnAxis').value='decade';
+  applyFilters();
+});
+$('analysisReset').addEventListener('click',()=>{
+  for(const id of ['analysisCategory',...Object.keys(analysisParams)])$(id).selectedIndex=0;
+  $('qualityIssue').value='';
+  applyFilters();
+});
 $('browseDatasets').addEventListener('click',()=>{
   setSection('browse');$('resetFilters').click();$('categoryFilter').value='datasets';$('typeFilter').value='dataset';applyFilters();
   $('results').scrollIntoView({behavior:'smooth',block:'start'});

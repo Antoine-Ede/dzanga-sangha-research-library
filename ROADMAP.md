@@ -30,7 +30,7 @@ ces traces ; elle indique ce qui mérite une décision ou un travail ultérieur.
 - Lots 1 et 2 en branche locale. Vérifier le guide, le périmètre des compteurs,
   les exports, la séparation des recherches et les filtres par rubrique.
   [Fiche 024](docs/tasks/024-guide-filtres.md).
-- Lot 3 après revue utilisateur. Accès déclaré des articles par année, couverture
+- Lot 3 en branche locale ([fiche 025](docs/tasks/025-analyse.md)). Accès déclaré des articles par année, couverture
   par site, taxon et thème, lacunes du catalogue et limites des métadonnées.
   Distinguer la disponibilité en ligne des droits sur les originaux.
 - Lot 4. Compléter les institutions, projets et types de rapports avec sources,
@@ -120,5 +120,5 @@ utiliser ou demander de secret.
 
 ## Prochain petit pas recommandé
 
-Revoir les deux lots locaux avant publication. Préserver les worktrees des
+Revoir les trois lots locaux avant publication. Préserver les worktrees des
 autres sessions, notamment hub-publication. L’ancien chantier du guide est clos.

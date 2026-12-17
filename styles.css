@@ -238,3 +238,35 @@ footer { border-top:1px solid var(--line); padding:28px 0 50px; color:var(--mute
 #advancedFilters .filters { margin-top:0; }
 .filters label { min-width:0; }
 #authorFilter { display:block; width:100%; min-height:44px; margin-top:5px; padding:10px; border:1px solid var(--line); border-radius:10px; color:var(--ink); font:inherit; font-weight:400; }
+
+/* Bibliographic exploration */
+.analysis-toolbar .analysis-selector, .matrix-tools .analysis-selector { margin:0; min-width:0; }
+.analysis-toolbar nav { flex-basis:100%; line-height:1.9; }
+.analysis-toolbar #analysisReset, #recordsDialog button { border:1px solid var(--accent); border-radius:8px; background:white; color:var(--accent); padding:10px 14px; cursor:pointer; min-height:44px; font:inherit; }
+#analysisPanel .explorer { margin:24px 0; scroll-margin:12px; }
+.matrix-tools { display:flex; gap:16px; flex-wrap:wrap; }
+.matrix-scroll { overflow:auto; max-height:26rem; border:1px solid var(--line); border-radius:10px; }
+.cross-table { width:100%; border-collapse:separate; border-spacing:0; font-size:.88rem; color:var(--ink); font-variant-numeric:tabular-nums; }
+.cross-table th,.cross-table td { text-align:center; padding:5px 8px; border-bottom:1px solid var(--line); }
+.cross-table th { padding:12px; background:white; min-width:6rem; }
+.cross-table thead th { position:sticky; top:0; background:#e9f1e6; z-index:2; }
+.cross-table th:first-child { position:sticky; left:0; text-align:left; z-index:1; max-width:13rem; overflow-wrap:anywhere; }
+.cross-table thead th:first-child { z-index:3; }
+.cross-table th i { display:inline-block; height:10px; width:10px; border-radius:50%; margin-right:5px; }
+.cross-table .metric { min-height:34px; min-width:38px; padding:4px; color:var(--ink); background:transparent; border:none; font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; border-radius:6px; }
+.cross-table .metric:is(:hover,:focus-visible), #recordsDialog #recordsExport { color:white; background:var(--accent); }
+.no-record { color:var(--muted); }
+.access-band { display:flex; height:13px; border-radius:4px; overflow:hidden; min-width:10rem; }
+.access-lead strong { font-size:1.35rem; color:var(--accent); }
+#recordsDialog { width:min(44rem,94vw); max-height:82vh; border:none; border-radius:16px; padding:24px; color:var(--ink); overflow-wrap:anywhere; }
+#recordsDialog::backdrop { background:rgba(10,30,21,.54); }
+#recordsDialog form { float:right; margin:0 0 12px 12px; }
+#recordsList { padding-left:1.5em; }
+#recordsList li { line-height:1.55; padding:12px 0; border-bottom:1px solid var(--line); }
+@media(max-width:650px){
+  .analysis-toolbar .analysis-selector:first-child { flex-basis:100%; }
+  .analysis-toolbar .analysis-selector,.matrix-tools .analysis-selector { flex:1 1 40%; }
+  .cross-table th:first-child { max-width:7rem; min-width:4rem; }
+  .cross-table td,.cross-table th { padding:5px; }
+  .cross-table .metric { min-height:44px; }
+}

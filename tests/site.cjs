@@ -114,6 +114,16 @@ const mediaFixtures=JSON.parse(require('node:fs').readFileSync('tests/fixtures/c
 assert.equal(mediaFixtures.filter(LibraryModel.isCommunication).length,3);
 assert.equal(researchMetrics(mediaFixtures).total,4);
 const timelineFixtures=['journalArticle','thesis','report','newspaperArticle','dataset','manuscript'].map(itemType=>({data:{itemType,date:'2020',tags:[]}}));
+const multi={data:{date:'2015',tags:['SITE:A','SITE:B','SITE:A','TAXON:X','TAXON:Y'].map(tag=>({tag}))}};
+const matrix=crossTab([multi,testItem],'siteFilter','taxonFilter');
+assert.equal(matrix.rows.length,3);
+assert.equal(matrix.rows[0].cells.get('X').length,1);
+assert.equal(matrix.rows[0].all.length,1);
+assert.equal(matrix.rows[2].cells.get(UNKNOWN).length,1);
+assert.equal(filterPeriod([multi,testItem],'2015','2015').length,1);
+assert.equal(filterPeriod([multi,testItem],'','').length,2);
+assert.equal(filterPeriod([multi,testItem],'2016','2012').length,0);
+assert.equal(axisValues(multi,'decade')[0],'2010–2019');
 renderStackedTimeline(timelineFixtures);
 assert.equal(($('publicationTimeline').innerHTML.match(/<li>/g)||[]).length,3);
 assert($('publicationTimeline').innerHTML.includes('<td>2</td><td>1</td><td>1</td><td>4</td>'));
