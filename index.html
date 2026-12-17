@@ -24,9 +24,9 @@
 
   <main class="wrap">
     <section id="statsPanel" class="stats" aria-label="Statistiques">
-      <div class="stat"><strong id="statTotal">—</strong><span>références</span></div>
+      <div class="stat"><strong id="statTotal">—</strong><span>références sélectionnées</span></div>
       <div class="stat"><strong id="statCore">—</strong><span>DSPA-Core</span></div>
-      <div class="stat"><strong id="statOpen">—</strong><span>accès ouvert</span></div>
+      <div class="stat"><strong id="statOpen">—</strong><span>accès ouvert déclaré</span></div>
       <div class="stat"><strong id="statYears">—</strong><span>années couvertes</span></div>
     </section>
 
@@ -62,7 +62,12 @@
         <h3>Zotero, la source de référence</h3>
         <p>Le hub lit directement la <a href="https://www.zotero.org/groups/6701789/dzanga-sangha_research_library/library" target="_blank" rel="noopener">bibliothèque publique Zotero</a>. Une référence ajoutée ou corrigée dans Zotero apparaît au prochain chargement du hub. Les notes et les pièces jointes ne figurent pas parmi les résultats bibliographiques.</p>
         <p>Dans la bibliothèque, plusieurs choix d’un même filtre élargissent la recherche ; les filtres différents se combinent. Cliquez sur le titre pour ouvrir le PDF disponible en priorité, sinon le lien du document ou sa page officielle via le DOI. Une notice HAL ou PubMed reste un lien complémentaire lorsqu’un DOI permet de rejoindre la publication. Le lien « Notice Zotero » permet de consulter sa fiche. L’export CSV contient les résultats filtrés.</p>
-        <p>L’analyse décrit le corpus recensé hors médias, pas toutes les recherches réalisées dans la région. L’onglet Communication regroupe séparément presse, documentaires et reportages, avec des filtres et un export propres. Les années sont celles des documents, pas nécessairement celles du terrain. L’onglet Qualité signale les notices à contrôler ; ses alertes demandent une vérification humaine.</p>
+        <p>Dans « Analyse bibliographique », le corpus complet inclut les médias. Choisissez le corpus à analyser pour actualiser les indicateurs, la qualité et l’export CSV. Les chiffres décrivent les notices recensées et ne couvrent pas nécessairement toutes les recherches menées dans la région. L’onglet Communication regroupe séparément presse, documentaires et reportages, avec des filtres et un export propres. Les années sont celles des documents, pas nécessairement celles du terrain. Dans cette même analyse, « Qualité des notices » liste les points à vérifier. Son export ne contient que les alertes sélectionnées.</p>
+      </section>
+      <section class="help-section">
+        <h3>Où chercher ?</h3>
+        <p>Utilisez « Publications scientifiques » pour les articles et thèses, « Rapports techniques » pour les bilans et les plans, et « Communication » pour les médias. Dans « Analyse bibliographique », « Voir les jeux de données » donne accès aux données. Le Guide reste disponible si Zotero est indisponible.</p>
+        <p>« Ouvert » et « Restreint » décrivent l’accès déclaré dans Zotero. « Non renseigné » indique une absence de classement et « À vérifier » des statuts contradictoires. Un original peut rester réservé alors qu’une copie expurgée est ouverte. Pour signaler une erreur, transmettez au responsable le lien « Notice Zotero » et la correction avec sa source.</p>
       </section>
       <section id="help-pdfs" class="help-section">
         <h3>Ouvrir le PDF d’une archive</h3>
@@ -186,7 +191,7 @@
         <div id="publisherAnalysis"></div>
       </section>
       <section id="analysisCoverage" class="analysis-view" aria-label="Couverture des métadonnées">
-        <div class="analysis-grid"><section class="analysis-card"><h3>Portée DSPA et accès</h3><p>Les classifications reflètent les tags du corpus sélectionné ; elles ne remplacent pas une revue scientifique.</p><div id="scopeAnalysis"></div><div id="accessAnalysis"></div></section><section class="analysis-card"><h3>Champs renseignés</h3><p>Un champ présent ne garantit pas à lui seul sa qualité. Les lacunes sont suivies dans l’onglet Qualité.</p><div id="metadataAnalysis"></div></section></div>
+        <div class="analysis-grid"><section class="analysis-card"><h3>Portée DSPA et accès</h3><p>Les classifications reflètent les tags du corpus sélectionné ; elles ne remplacent pas une revue scientifique.</p><div id="scopeAnalysis"></div><div id="accessAnalysis"></div><p id="controlledCount" class="analysis-note"></p></section><section class="analysis-card"><h3>Champs renseignés</h3><p>Un champ présent ne garantit pas à lui seul sa qualité. Les lacunes sont suivies dans « Qualité des notices ».</p><div id="metadataAnalysis"></div></section></div>
       </section>
     </section>
     <section id="qualityPanel" hidden aria-labelledby="qualityHeading">
@@ -204,9 +209,9 @@
   </footer>
 
   <script src="library-model.js?v=20261118-editorial-closeout"></script>
-  <script src="quality.js?v=20261009-curation"></script>
-  <script src="analytics.js?v=20261118-corpus"></script>
+  <script src="quality.js?v=20261217-corpus"></script>
+  <script src="analytics.js?v=20261217-corpus"></script>
   <script src="reserved-archives.js?v=20261215-direct"></script>
-  <script src="app.js?v=20261215-direct"></script>
+  <script src="app.js?v=20261217-corpus"></script>
 </body>
 </html>

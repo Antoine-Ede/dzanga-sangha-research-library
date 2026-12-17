@@ -10,7 +10,7 @@ function researchMetrics(items) {
   const yearly=countValues(documents,i=>[yearOf(i)]),yearCounts=new Map(yearly);
   const timeline=years.length?Array.from({length:Math.max(...years)-Math.min(...years)+1},(_,n)=>{const y=String(Math.min(...years)+n);return [y,yearCounts.get(y)||0];}):[];
   const core=items.filter(i=>tagsOf(i).includes('SCOPE:DSPA-Core')).length;
-  const open=items.filter(i=>tagsOf(i).includes('ACCESS:Open')).length;
+  const open=items.filter(i=>accessStatus(i)==='Ouvert').length;
   return {total:items.length,documents:documents.length,datasets:items.length-documents.length,undated:documents.length-years.length,dated:years.length,core,open,timeline,
     themes:countValues(documents,i=>collectionNames(i).filter(v=>!/^00 |^99 /.test(v))),
     authors:countValues(documents,i=>(i.data.creators||[]).filter(c=>c.creatorType==='author').map(LibraryModel.authorKey)),
@@ -19,7 +19,8 @@ function researchMetrics(items) {
     yearCategories:allYears.length?Array.from({length:Math.max(...allYears)-Math.min(...allYears)+1},(_,n)=>String(Math.min(...allYears)+n)).map(year=>[year,...['research','reports','datasets','other'].map(cat=>items.filter(i=>yearOf(i)===year&&LibraryModel.category(i)===cat).length)]):[],
     types:countValues(items,i=>[TYPE_LABELS[i.data.itemType]||i.data.itemType]),
     scope:countValues(items,i=>tagValues(tagsOf(i),'SCOPE:').length?tagValues(tagsOf(i),'SCOPE:'):['Non renseignée']),
-    access:countValues(items,i=>tagValues(tagsOf(i),'ACCESS:').length?tagValues(tagsOf(i),'ACCESS:').map(v=>({Open:'Ouvert',Restricted:'Restreint'}[v]||v)):['Non renseigné']),
+    access:countValues(items,i=>[accessStatus(i)]),
+    controlled:items.filter(i=>tagsOf(i).includes('ACCESS:Restricted-Original')).length,
     sites:countValues(items,i=>tagValues(tagsOf(i),'SITE:')),
     metadata:[['Titre',items.filter(i=>String(i.data.title||'').trim()).length],['Année',items.filter(yearOf).length],['Auteur',items.filter(i=>(i.data.creators||[]).some(c=>c.creatorType==='author'&&(c.lastName||c.name))).length],['DOI',items.filter(doiOf).length],['Site',items.filter(i=>tagValues(tagsOf(i),'SITE:').length).length]]};
 }
@@ -39,10 +40,8 @@ function analysisBars(rows,total,label=v=>v) {
   }).join('')+'</ul>';
 }
 function renderAnalytics(items) {
-  const category=$('analysisCategory').value;
-  if(category)items=items.filter(i=>LibraryModel.category(i)===category);
   const m=researchMetrics(items);
-  $('analysisCount').textContent=`${m.total} références sélectionnées sur ${state.items.length}. Communication incluse ; ${m.undated} documents sans année.`;
+  $('analysisCount').textContent=`${m.total} références sélectionnées sur ${state.items.length}. ${ $('analysisCategory').selectedOptions[0].textContent } · ${m.undated} document(s) sans année hors jeux de données.`;
   $('analysisInsight').textContent=analysisInsight(m);
   $('analysisSummary').innerHTML=[['Documents',m.documents],['Jeux de données',m.datasets],['DSPA-Core',m.core],['Avec année',m.dated]].map(([label,n])=>`<div><strong>${n}</strong><span>${label}</span></div>`).join('');
   $('themeAnalysis').innerHTML=analysisBars(m.themes,m.documents,v=>v.replace(/^\d+ - /,''));
@@ -50,6 +49,7 @@ function renderAnalytics(items) {
   $('typeAnalysis').innerHTML=analysisBars(m.types,m.total);
   $('scopeAnalysis').innerHTML=analysisBars(m.scope,m.total);
   $('accessAnalysis').innerHTML=analysisBars(m.access,m.total);
+  $('controlledCount').textContent='Originaux en consultation encadrée : '+m.controlled+'. Une copie ouverte peut aussi exister.';
   $('siteAnalysis').innerHTML=analysisBars(m.sites,m.total);
   $('metadataAnalysis').innerHTML=analysisBars(m.metadata,m.total);
   renderStackedTimeline(items);

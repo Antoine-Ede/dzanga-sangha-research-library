@@ -1,6 +1,6 @@
 # Feuille de route active — Dzanga-Sangha Research Library
 
-Dernière consolidation : **11 novembre 2026**. Les détails, preuves et
+Dernière consolidation : **17 décembre 2026**. Les détails, preuves et
 compteurs historiques sont conservés dans [STATE.md](docs/STATE.md) et les
 fiches de lots dans [docs/tasks](docs/tasks/). Cette feuille ne remplace pas
 ces traces ; elle indique ce qui mérite une décision ou un travail ultérieur.
@@ -20,20 +20,22 @@ ces traces ; elle indique ce qui mérite une décision ou un travail ultérieur.
   ne transforme pas les autres pistes Communication en sources validées.
 - Les jeux de données et les notices scientifiques déjà intégrés restent soumis
   aux règles de portée DSPA-Core/DSPA-Relevant, de provenance et d’accès.
-- L’audit des archives APDS est maintenu **hors de ce checkout**, sur l’autre
-  ordinateur et dans l’autre session. Ne pas recopier ses fichiers privés, ses
-  compteurs ou ses scans ici.
+- Les registres de curation APDS restent privés. Le site publié permet d’ouvrir
+  les scans dans SharePoint avec le compte autorisé.
 
 ## Priorités actives
 
-### 1. Branche de guide clôturée
+### 1. Fiabiliser la consultation et les statistiques
 
-`feat/library-guide` a été comparée à `main` puis supprimée le 11 novembre.
-Son contenu était déjà couvert, et enrichi, par le mode d’emploi publié :
-ouverture des PDF publics, onglet Communication et règles de contribution
-actuelles. Le dossier `hub-publication` reste un worktree Git principal détaché
-sur l’état de `main` ; ne pas le supprimer, car il héberge les métadonnées des
-autres copies de travail.
+- Lots 1 et 2 en branche locale. Vérifier le guide, le périmètre des compteurs,
+  les exports, la séparation des recherches et les filtres par rubrique.
+  [Fiche 024](docs/tasks/024-guide-filtres.md).
+- Lot 3 après revue utilisateur. Accès déclaré des articles par année, couverture
+  par site, taxon et thème, lacunes du catalogue et limites des métadonnées.
+  Distinguer la disponibilité en ligne des droits sur les originaux.
+- Lot 4. Compléter les institutions, projets et types de rapports avec sources,
+  reprendre les récits historiques sur la navigation à vapeur sur la Sangha
+  pendant la Première Guerre mondiale et réévaluer une veille semestrielle.
 
 ### 2. Revue humaine des découvertes bibliographiques
 
@@ -85,11 +87,11 @@ la source de vérité ; aucune clé ne doit apparaître dans le site.
 
 ### 5. Reprendre séparément les archives APDS
 
-Le parcours du catalogue local au PDF fictif du pilote SharePoint a été
-vérifié avec le compte administrateur le 11 décembre 2026. Dès qu'un second
-compte est disponible, tester la lecture sur invitation puis sa révocation.
-Vérifier le quota avant d'ajouter des scans réels. Voir la [fiche du pilote
-023](docs/tasks/023-sharepoint-archives.md).
+Les 119 liens directs ont été publiés sur main (fbfecf1). Neuf PDF ouverts
+avec le compte administrateur, sans contrôle individuel des 110 autres.
+Tester la lecture sur invitation et la révocation dès qu’un autre compte
+est disponible. Le responsable gère les invitations dans SharePoint.
+[Historique du pilote](docs/tasks/023-sharepoint-archives.md).
 
 La curation du fonds se poursuit séparément depuis les registres privés.
 Appliquer la décision D005 : tri proportionné, contrôle
@@ -106,7 +108,7 @@ utiliser ou demander de secret.
 
 ## Entretien Git
 
-- Aucune pull request n’est ouverte au moment de cette consolidation.
+- Vérifier les demandes de fusion ouvertes avant tout nettoyage.
 - Les worktrees `library-guide-current` et `research-closeout` pointent vers
   des branches déjà fusionnées ; les conserver tant qu’une autre session peut
   en avoir besoin, puis les archiver de manière récupérable. Le worktree
@@ -118,7 +120,5 @@ utiliser ou demander de secret.
 
 ## Prochain petit pas recommandé
 
-Choisir un petit lot de candidats bibliographiques à revue humaine, en gardant
-les rapports, les données et les contenus Communication séparés. Conserver la
-clé API temporaire révoquée ou la révoquer dès qu’aucune écriture authentifiée
-n’est nécessaire.
+Revoir les deux lots locaux avant publication. Préserver les worktrees des
+autres sessions, notamment hub-publication. L’ancien chantier du guide est clos.

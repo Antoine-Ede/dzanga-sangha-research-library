@@ -35,6 +35,12 @@ for(const view of ['table','cards','list']) {
   assert(html.includes('Manuscrit ou projet de recherche'));
   assert(html.includes(view==='table'?'Non renseignés':'Auteur non renseigné'));
 }
+const dual={...testItem,data:{...testItem.data,tags:[{tag:'ACCESS:Open'},{tag:'ACCESS:Restricted-Original'}]}};
+const measured=researchMetrics([testItem,dual]);
+assert.equal(measured.controlled,2);
+assert.equal(measured.open,1);
+assert.equal(measured.access.reduce((n,row)=>n+row[1],0),2);
+assert.equal(accessStatus({data:{tags:[{tag:'ACCESS:Open'},{tag:'ACCESS:Restricted'}]}}),'À vérifier');
 assert.equal(archiveInfo({data:{}}),'');
 const fixtureLibrary = 'https://tenant-demo.sharepoint.com/sites/Pilot/Archives';
 const fixtureId = '00000000-0000-4000-8000-000000000001';

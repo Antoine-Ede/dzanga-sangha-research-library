@@ -310,11 +310,29 @@ function clearFilter(id, value='') {
   applyFilters();
 }
 
-function updateStats() {
-  const years = state.items.map(yearOf).filter(Boolean).map(Number);
-  $("statTotal").textContent = state.items.length;
-  $("statCore").textContent = state.items.filter(i=>tagsOf(i).includes("SCOPE:DSPA-Core")).length;
-  $("statOpen").textContent = state.items.filter(i=>tagsOf(i).includes("ACCESS:Open")).length;
+function analysisItems() {
+  const category=$('analysisCategory').value;
+  return category ? state.items.filter(i=>LibraryModel.category(i)===category) : state.items;
+}
+
+function selectedItems() {
+  if(state.section==='communication')return communicationSelection();
+  if(state.section==='analysis')return analysisItems();
+  return state.filtered;
+}
+
+function accessStatus(item) {
+  const tags=tagsOf(item);
+  const open=tags.includes('ACCESS:Open'), restricted=tags.includes('ACCESS:Restricted');
+  if(open && restricted)return 'À vérifier';
+  return open?'Ouvert':restricted?'Restreint':'Non renseigné';
+}
+
+function updateStats(items) {
+  const years = items.map(yearOf).filter(Boolean).map(Number);
+  $("statTotal").textContent = items.length;
+  $("statCore").textContent = items.filter(i=>tagsOf(i).includes("SCOPE:DSPA-Core")).length;
+  $("statOpen").textContent = items.filter(i=>accessStatus(i)==='Ouvert').length;
   $("statYears").textContent = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : "—";
 }
 
@@ -333,12 +351,14 @@ function applyFilters() {
   updateFacets(criteria);renderActiveFilters();
   const url=searchUrl();$('searchLink').href=url;history.replaceState(null,'',url);
   $('shareStatus').textContent='';
-  $('exportCsv').disabled=!(state.section==='communication'?communicationSelection():isCatalogueSection(state.section)?state.filtered:state.items).length;
-  $('exportCsv').textContent=state.section==='communication'?'Exporter les médias en CSV':isCatalogueSection(state.section)?'Exporter les résultats en CSV':'Exporter la bibliothèque en CSV';
+  const items=selectedItems();
+  updateStats(items);
+  $('exportCsv').disabled=!items.length;
+  $('exportCsv').textContent=state.section==='communication'?'Exporter les médias en CSV':isCatalogueSection(state.section)?'Exporter les résultats en CSV':'Exporter le corpus analysé en CSV';
   if(isCatalogueSection(state.section))render();
   if(state.section==='communication')renderCommunication();
-  if(state.section==='analysis'&&typeof renderAnalytics==='function')renderAnalytics(state.items);
-  if(['analysis','quality'].includes(state.section)&&typeof renderQuality==='function')renderQuality(state.items);
+  if(state.section==='analysis'&&typeof renderAnalytics==='function')renderAnalytics(items);
+  if(['analysis','quality'].includes(state.section)&&typeof renderQuality==='function')renderQuality(analysisItems());
 }
 
 const FIXED_CORPORA = {library:'research', reports:'reports'};
@@ -483,7 +503,7 @@ function csvCell(v) {
 function exportCsv() {
   const media=state.section==='communication';
   const rows=[media?['Title','Creators','Year','Format','Media','Origin','Language','Document URL','Zotero URL']:["Title","Authors","Year","Document type","Source","DOI","Collections","Tags","Zotero URL"]];
-  for (const i of media?communicationSelection():isCatalogueSection(state.section)?state.filtered:state.items) rows.push(media?[
+  for (const i of selectedItems()) rows.push(media?[
     i.data.title,mediaCreators(i),yearOf(i),LibraryModel.mediaFormat(i),mediaSource(i),LibraryModel.mediaOrigin(i),i.data.language||'',articleUrl(i),canonicalUrl(i)
   ]:[
     i.data.title,authorNames(i).join('; '),yearOf(i),TYPE_LABELS[i.data.itemType]||i.data.itemType,sourceOf(i),doiOf(i),
@@ -511,7 +531,7 @@ async function init() {
     $("status").textContent="Chargement des références…";
     state.items=raw.filter(i=>!["note","attachment","annotation"].includes(i.data.itemType));
 
-    updateStats(); populateFilters();populateCommunicationFilters();restoreSearch();state.ready=true;
+    populateFilters();populateCommunicationFilters();restoreSearch();state.ready=true;
     if (library && globalThis.reservedArchives?.paths) {
       try { privateScans = readScanIndex(globalThis.reservedArchives.paths, state.items); }
       catch { console.warn('Liens APDS invalides. Catalogue disponible sans les scans.'); }
@@ -552,7 +572,7 @@ $('helpTab').addEventListener('click',()=>{
   if(state.ready)applyFilters();
   else{const url=new URL(location.href);url.searchParams.set('section','help');history.replaceState(null,'',url.href);}
 });
-$('qualityIssue').addEventListener('change',()=>renderQuality(state.items));
+$('qualityIssue').addEventListener('change',()=>renderQuality(analysisItems()));
 $('qualityExport').addEventListener('click',exportQualityCsv);
 $('analysisCategory').addEventListener('change',applyFilters);
 $('browseDatasets').addEventListener('click',()=>{

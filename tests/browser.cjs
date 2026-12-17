@@ -172,6 +172,18 @@ async function main(){
     assert.equal(await page.locator('.chart-legend li').count(),3);
     assert(await page.locator('.year-column.stacked').count()>0);
     await page.screenshot({path:path.join(out,'analysis-desktop.png'),fullPage:true});
+    await page.locator('#analysisCategory').selectOption('reports');
+    assert.equal(await page.locator('#statTotal').innerText(),'1');
+    assert.match(await page.locator('#qualityCount').innerText(),/sur 1\./);
+    assert.match(await page.locator('#controlledCount').innerText(),/encadrée : 1/);
+    assert.doesNotMatch(await page.locator('#analysisCount').innerText(),/Communication incluse/);
+    for(const id of ['exportCsv','qualityExport']){
+      const next=page.waitForEvent('download');
+      await page.locator('#'+id).click();
+      const csv=fs.readFileSync(await (await next).path(),'utf8');
+      assert(csv.includes('Rapport synthétique')&&!csv.includes('Article synthétique'));
+    }
+    await page.locator('#analysisCategory').selectOption('');
     await page.locator('#qualityTab').click();
     await page.locator('#qualityIssue').selectOption({label:'Nom/prénom à vérifier : nom réduit à des initiales (1)'});
     assert.match(await page.locator('#qualityCount').innerText(),/1 notices à examiner sur 3/);
