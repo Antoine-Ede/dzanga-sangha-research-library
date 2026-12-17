@@ -104,6 +104,14 @@ async function main(){
       await pilot.locator('#reportsTab:enabled').click();
       assert.equal(await scan.count(),expected);
       if(expected) {
+        await pilot.locator('#fileFilter').selectOption('scan');
+        assert.equal(new URL(pilot.url()).searchParams.get('file'),'scan');
+        await pilot.reload();
+        await pilot.locator('#reportsTab:enabled').waitFor();
+        assert.equal(await pilot.locator('#fileFilter').inputValue(),'scan');
+        await pilot.locator('#search').fill('APDS-999');
+        assert.equal(await scan.count(),1);
+        await pilot.locator('#resetFilters').click();
         assert.equal(await scan.getAttribute('href'),library+'/Forms/AllItems.aspx?id='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A/test.pdf')+'&parent='+encodeURIComponent('/sites/Pilot/Archives pilote/Étude A'));
         assert.equal(await pilot.locator('#scanIndex,#scanPhrase').count(),0);
       }
@@ -150,7 +158,7 @@ async function main(){
       await page.locator('#results').screenshot({path:path.join(out,`${view}.png`)});
     }
     // Author values are preserved: suspicious data is signalled, not silently rewritten.
-    await page.locator('#authorFilter').selectOption('a');
+    await page.locator('#authorFilter').fill('a');
     assert.match(await page.locator('#resultCount').innerText(),/1 résultat sur 3/);
     assert((await page.locator('#results').innerText()).includes('auteurs à vérifier'));
     await page.locator('#resetFilters').click();
@@ -233,6 +241,31 @@ async function main(){
     assert(await page.locator('#browseHeading').isVisible());
     await page.locator('#reportsTab').click();
     assert.equal(await page.locator('#typeFilter').inputValue(),'');
+    await page.locator('#search').fill('introuvable');
+    assert(await page.locator('#authorFilter').isVisible());
+    assert.equal(await page.locator('#statTotal').innerText(),'0');
+    await page.locator('#resetFilters').click();
+    await page.locator('#authorFilter').fill('mart');
+    assert.equal(await page.locator('#statTotal').innerText(),'1');
+    await page.locator('#advancedFilters summary').click();
+    await page.locator('#institutionFilter').selectOption('Institut fictif');
+    assert(await page.locator('#methodFilter').isHidden());
+    await page.locator('#fileFilter').selectOption('pdf');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+    await page.locator('#searchPanel').screenshot({path:path.join(out,'reports-mobile.png')});
+    await page.locator('#libraryTab').click();
+    assert.equal(await page.locator('#authorFilter').inputValue(),'');
+    assert.equal(await page.locator('#fileFilter').inputValue(),'');
+    await page.locator('#journalFilter').selectOption('Revue fictive');
+    await page.locator('#accessFilter').selectOption('Open');
+    await page.locator('#reportsTab').click();
+    assert.equal(await page.locator('#authorFilter').inputValue(),'mart');
+    assert.equal(await page.locator('#accessFilter').inputValue(),'');
+    assert.equal(await page.locator('#fileFilter').inputValue(),'pdf');
+    assert.equal(await page.locator('#statTotal').innerText(),'1');
+    await page.reload();await page.locator('#reportsTab:enabled').waitFor();
+    assert.equal(await page.locator('#institutionFilter').inputValue(),'Institut fictif');
+    assert.equal(await page.locator('#statTotal').innerText(),'1');
     // Communication uses its own filters and exports, with no invented audience.
     const mediaFixtures=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/communication-items.json'),'utf8'));
     await context.route('https://api.zotero.org/groups/6701789/items/top?**',route=>route.fulfill({json:[...fixtures,...mediaFixtures]}));

@@ -1,4 +1,22 @@
-# État vérifié — clôture du 24 octobre 2026
+# État vérifié — 17 décembre 2026
+
+## Guide et filtres — branche locale codex/guide-filtres-apds
+
+[Fiche 024](tasks/024-guide-filtres.md). Base publique fbfecf1, lot 1 en
+4b58204. Aucun changement à Zotero ou SharePoint. Prévisualisation locale
+avec Zotero public le 17 décembre : 551 notices, dont 119 scans. Filtre
+SharePoint sur les rapports conservé après retour depuis les publications
+(86 sur 131). Qualité des rapports : 87 sur 131. Accès déclaré du catalogue :
+312 ouverts, 145 restreints, 94 sans statut principal, 26 originaux encadrés
+comptés séparément. Les chiffres évoluent avec Zotero.
+
+Les recherches par rubrique durent pendant la navigation dans la page.
+Les projets dépendent des tags PROJECT: et restent masqués en leur absence.
+Les langues et organismes reprennent les valeurs Zotero, sans rapprochement.
+Contrôles synthétiques dans tests et preuve locale .local/verification.json.
+Auto-revue technique, revue utilisateur attendue avant publication, puis lot 3.
+Pour annuler, revenir sur la branche de départ codex/apds-direct-links
+ou annuler les deux commits en ordre inverse. Historique ci-dessous.
 
 ## Accès direct aux scans — 16 décembre 2026
 

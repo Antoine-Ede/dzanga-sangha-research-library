@@ -11,12 +11,18 @@ const FILTERS = {
   accessFilter: {param:'access',label:'Accès'},
   yearFilter: {param:'year',label:'Année'},
   authorFilter: {param:'author',label:'Auteur'},
+  fileFilter: {param:'file',label:'Document'},
+  languageFilter: {param:'language',label:'Langue'},
+  journalFilter: {param:'journal',label:'Revue'},
+  institutionFilter: {param:'institution',label:'Organisme'},
+  reportFilter: {param:'report_type',label:'Nature du rapport'},
+  projectFilter: {param:'project',label:'Projet'},
   typeFilter: {param:'type',label:'Type'}
 };
 const TYPE_LABELS = {journalArticle:'Article de revue',book:'Livre',bookSection:'Chapitre de livre',thesis:'Thèse ou mémoire',report:'Rapport',manuscript:'Manuscrit ou projet de recherche',conferencePaper:'Communication ou résumé de congrès',preprint:'Préprint',dataset:'Jeu de données',webpage:'Page web',document:'Document'};
 const UNKNOWN = '__unspecified__';
 Object.assign(TYPE_LABELS,{newspaperArticle:'Article de presse',magazineArticle:'Article de magazine',film:'Documentaire ou film',videoRecording:'Vidéo',tvBroadcast:'Reportage ou émission TV',radioBroadcast:'Émission radio',podcast:'Podcast'});
-const COMMUNICATION_FILTERS = {communicationFormat:'media_format',communicationYear:'media_year',communicationSource:'media_source',communicationOrigin:'media_origin'};
+const COMMUNICATION_FILTERS = {communicationFormat:'media_format',communicationYear:'media_year',communicationSource:'media_source',communicationOrigin:'media_origin',communicationLanguage:'media_language'};
 
 const $ = (id) => document.getElementById(id);
 const esc = (s="") => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -173,22 +179,47 @@ function reservedScanLink(item) {
   return `<a class="document-source" href="${esc(library)}/${esc(id)}.pdf?web=1" target="_blank" rel="noopener noreferrer">Consulter le scan réservé</a>`;
 }
 
-function valuesOf(item, id) {
+// The catalogue and validated scan links are immutable after initial loading.
+const facets=new WeakMap();
+function valuesOf(item,id) {
+  if(!facets.has(item))facets.set(item,new Map());
+  const cached=facets.get(item);
+  if(!cached.has(id))cached.set(id,facetValues(item,id));
+  return cached.get(id);
+}
+function facetValues(item, id) {
   let values;
   if (id === 'categoryFilter') values = [LibraryModel.category(item)];
   else if (id === 'collectionFilter') values = collectionNames(item).filter(v=>!/^00 |^99 /.test(v));
   else if (id === 'yearFilter') values = [yearOf(item)].filter(Boolean);
   else if (id === 'authorFilter') values = authorSurnames(item).map(v=>norm(v).trim());
+  else if (id === 'fileFilter') {
+    values=[];
+    if(pdfUrl(item))values.push('pdf');
+    if(privateScans.has(item.key))values.push('scan');
+    if(/^APDS-\d{3}$/.test(item.data.archiveLocation))values.push('apds');
+    if(!values.length)values.push('none');
+  }
+  else if (id === 'accessFilter') {
+    values=[{Ouvert:'Open',Restreint:'Restricted','À vérifier':'Conflict'}[accessStatus(item)]||UNKNOWN];
+    if(tagsOf(item).includes('ACCESS:Restricted-Original'))values.push('Restricted-Original');
+  }
+  else if (id === 'languageFilter') values=[item.data.language].filter(Boolean);
+  else if (id === 'journalFilter') values=[item.data.itemType==='journalArticle' && item.data.publicationTitle].filter(Boolean);
+  else if (id === 'institutionFilter') values=[item.data.institution,item.data.university].filter(Boolean);
+  else if (id === 'reportFilter') values=[item.data.reportType].filter(Boolean);
+  else if (id === 'projectFilter') values=tagValues(tagsOf(item),'PROJECT:');
   else if (id === 'typeFilter') values = [item.data.itemType].filter(Boolean);
-  else values = tagValues(tagsOf(item), {scopeFilter:'SCOPE:',siteFilter:'SITE:',taxonFilter:'TAXON:',methodFilter:'METHOD:',accessFilter:'ACCESS:'}[id]);
+  else values = tagValues(tagsOf(item), {scopeFilter:'SCOPE:',siteFilter:'SITE:',taxonFilter:'TAXON:',methodFilter:'METHOD:'}[id]);
   return values.length ? [...new Set(values)] : [UNKNOWN];
 }
 function optionLabel(id, value) {
   if (value === UNKNOWN) return 'Non renseigné';
+  if (id === 'fileFilter') return {pdf:'Lien PDF direct',scan:'Scan réservé sur SharePoint',apds:'Notice du fonds APDS',none:'Sans lien PDF ni cote APDS'}[value];
   if (id === 'categoryFilter') return LibraryModel.labels[value]||value;
   if (id === 'collectionFilter') return value.replace(/^\d+ - /,'');
   if (id === 'scopeFilter') return {'DSPA-Core':'Données DSPA · Core','DSPA-Relevant':'Contexte et gestion · Relevant'}[value] || value;
-  if (id === 'accessFilter') return {Open:'Accès ouvert',Restricted:'Accès restreint','Restricted-Original':'Original en consultation encadrée'}[value] || value;
+  if (id === 'accessFilter') return {Open:'Accès ouvert',Conflict:'À vérifier',Restricted:'Accès restreint','Restricted-Original':'Original en consultation encadrée'}[value] || value;
   if (id === 'typeFilter') return TYPE_LABELS[value] || value;
   if (id === 'authorFilter') return state.authorLabels.get(value)||value;
   return value;
@@ -203,18 +234,17 @@ function populateFilters() {
     const values = [...new Set([...state.items.flatMap(i=>valuesOf(i,id)),...(id==='categoryFilter'?Object.keys(LibraryModel.labels):id==='typeFilter'?['dataset']:[])])];
     values.sort((a,b)=>a===UNKNOWN?1:b===UNKNOWN?-1:id==='yearFilter'?Number(b)-Number(a):optionLabel(id,a).localeCompare(optionLabel(id,b),'fr',{numeric:true}));
     state.optionValues[id] = values;
+    if(id==='authorFilter')continue;
     for (const value of values) {
       const option=document.createElement('option'); option.value=value; option.textContent=optionLabel(id,value); $(id).appendChild(option);
     }
   }
-  const years=state.items.map(yearOf).filter(Boolean).map(Number);
-  if(years.length){$('yearFrom').placeholder=String(Math.min(...years));$('yearTo').placeholder=String(Math.max(...years));}
 }
 function currentCriteria() {
   const corpus = FIXED_CORPORA[state.section];
   if (corpus) $('categoryFilter').value = corpus;
   for (const [id,config] of Object.entries(FILTERS)) {
-    const value=$(id).value;
+    const value=id==='authorFilter'?norm($(id).value).trim():$(id).value;
     if(config.multi){if(value&&!state.selected[id].includes(value))state.selected[id].push(value);$(id).value='';}
     else state.selected[id]=value?[value]:[];
   }
@@ -223,6 +253,7 @@ function currentCriteria() {
     (to && (!/^\d{4}$/.test(to)||Number(to)<1800||Number(to)>2100)) || (from&&to&&Number(from)>Number(to));
   return {words:norm($('search').value.trim()).split(/\s+/).filter(Boolean),from,to,invalid,selected:state.selected};
 }
+const searchTexts=new WeakMap();
 function matches(item, criteria, ignore='') {
   if(criteria.invalid)return false;
   const corpus = FIXED_CORPORA[state.section];
@@ -230,34 +261,65 @@ function matches(item, criteria, ignore='') {
   const year=yearOf(item);
   if(criteria.from&&(!year||Number(year)<Number(criteria.from)))return false;
   if(criteria.to&&(!year||Number(year)>Number(criteria.to)))return false;
-  const hay=norm([item.data.title,...authorNames(item),sourceOf(item),doiOf(item),item.data.url,item.data.abstractNote,...tagsOf(item),...collectionNames(item)].join(' '));
-  if(!criteria.words.every(w=>hay.includes(w)))return false;
+  if(criteria.words.length){
+    if(!searchTexts.has(item))searchTexts.set(item,norm([item.data.title,item.data.archiveLocation,item.data.institution,item.data.university,...authorNames(item),sourceOf(item),doiOf(item),item.data.url,item.data.abstractNote,...tagsOf(item),...collectionNames(item)].join(' ')));
+    if(!criteria.words.every(w=>searchTexts.get(item).includes(w)))return false;
+  }
   for(const [id,selected] of Object.entries(criteria.selected)){
+    if(id==='authorFilter' && id!==ignore && selected.length && !state.authorLabels.has(selected[0]) && selected[0]!==UNKNOWN){
+      if(!valuesOf(item,id).some(name=>name!==UNKNOWN&&name.includes(selected[0])))return false;
+      continue;
+    }
     if(id!==ignore&&selected.length&&!selected.some(v=>valuesOf(item,id).includes(v)))return false;
   }
   return true;
 }
 function updateFacets(criteria) {
+  const category=FIXED_CORPORA[state.section]||$('categoryFilter').value;
+  const corpus=category?state.items.filter(i=>LibraryModel.category(i)===category):state.items;
+  const years=corpus.map(yearOf).filter(Boolean).map(Number);
+  $('yearFrom').placeholder=years.length?String(Math.min(...years)):'Début';
+  $('yearTo').placeholder=years.length?String(Math.max(...years)):'Fin';
   for(const [id,config] of Object.entries(FILTERS)){
     const counts=new Map();
     for(const item of state.items.filter(i=>matches(i,criteria,id)))for(const value of valuesOf(item,id))counts.set(value,(counts.get(value)||0)+1);
+    const active=state.selected[id].length>0;
+    const hidden = id==='categoryFilter' ? Boolean(FIXED_CORPORA[state.section]) :
+      !active && (id==='methodFilter' && state.section==='reports' ||
+        id==='reportFilter' && state.section==='library' ||
+        !corpus.some(i=>valuesOf(i,id).some(v=>v!==UNKNOWN && v!=='none')));
+    $(id).closest('label').hidden=hidden;
+    if(id==='authorFilter'){
+      const list=$('authorNames');
+      const options=state.optionValues[id].filter(v=>v!==UNKNOWN&&counts.has(v));
+      const signature=JSON.stringify(options);
+      if(signature!==state.authorOptions){
+        list.replaceChildren(...options.map(v=>new Option('',optionLabel(id,v))));
+        state.authorOptions=signature;
+      }
+      continue;
+    }
     for(const option of Array.from($(id).options)){
       if(!option.value)continue;
       const n=counts.get(option.value)||0, selected=state.selected[id].includes(option.value);
-      option.textContent=`${optionLabel(id,option.value)} (${n})`;
+      const caption=`${optionLabel(id,option.value)} (${n})`;
+      if(option.textContent!==caption)option.textContent=caption;
+      option.hidden=n===0&&!selected;
       option.disabled=config.multi&&selected || n===0&&!selected;
     }
   }
 }
 function searchUrl() {
   const url=new URL(location.href);url.search='';url.hash='';
-  if($('search').value.trim())url.searchParams.set('q',$('search').value.trim());
-  for(const [id,config] of Object.entries(FILTERS))for(const value of state.selected[id])url.searchParams.append(config.param,value);
-  if($('yearFrom').value)url.searchParams.set('from',$('yearFrom').value);
-  if($('yearTo').value)url.searchParams.set('to',$('yearTo').value);
-  if($('sortOrder').value!=='newest')url.searchParams.set('sort',$('sortOrder').value);
-  if($('resultView').value!=='table')url.searchParams.set('view',$('resultView').value);
-  if($('groupYears').checked)url.searchParams.set('group','year');
+  if(isCatalogueSection(state.section)){
+    if($('search').value.trim())url.searchParams.set('q',$('search').value.trim());
+    for(const [id,config] of Object.entries(FILTERS))for(const value of state.selected[id])url.searchParams.append(config.param,value);
+    if($('yearFrom').value)url.searchParams.set('from',$('yearFrom').value);
+    if($('yearTo').value)url.searchParams.set('to',$('yearTo').value);
+    if($('sortOrder').value!=='newest')url.searchParams.set('sort',$('sortOrder').value);
+    if($('resultView').value!=='table')url.searchParams.set('view',$('resultView').value);
+    if($('groupYears').checked)url.searchParams.set('group','year');
+  }
   if(state.section!=='library')url.searchParams.set('section',state.section);
   if(state.section==='analysis'&&$('analysisCategory').value)url.searchParams.set('analysis_category',$('analysisCategory').value);
   if(state.section==='communication'){
@@ -266,10 +328,15 @@ function searchUrl() {
   }
   return url.href;
 }
-function restoreSearch() {
-  const params=new URL(location.href).searchParams;
+const savedSearches=new Map();
+function restoreCatalogue(params) {
   $('search').value=params.get('q')||'';
   for(const [id,config] of Object.entries(FILTERS)){
+    if(id==='authorFilter'){
+      const value=params.get('author')||'';
+      $(id).value=state.authorLabels.get(value)||value;
+      continue;
+    }
     const selected=params.getAll(config.param).map(v=>['taxonFilter','methodFilter','siteFilter'].includes(id)?LibraryModel.canonicalTag(({taxonFilter:'TAXON:',methodFilter:'METHOD:',siteFilter:'SITE:'}[id])+v).split(':').slice(1).join(':'):v).filter(v=>state.optionValues[id].includes(v));
     state.selected[id]=[...new Set(config.multi?selected:selected.slice(0,1))];
     if(!config.multi)$(id).value=state.selected[id][0]||'';
@@ -278,6 +345,10 @@ function restoreSearch() {
   $('sortOrder').value=['newest','oldest','title','author'].includes(params.get('sort'))?params.get('sort'):'newest';
   $('resultView').value=['cards','list','table'].includes(params.get('view'))?params.get('view'):'table';
   $('groupYears').checked=params.get('group')==='year';
+}
+function restoreSearch() {
+  const params=new URL(location.href).searchParams;
+  restoreCatalogue(params);
   $('analysisCategory').value=['research','reports','datasets','communication','other'].includes(params.get('analysis_category'))?params.get('analysis_category'):'';
   $('communicationSearch').value=params.get('media_q')||'';
   for(const [id,param] of Object.entries(COMMUNICATION_FILTERS)){
@@ -287,7 +358,7 @@ function restoreSearch() {
   const section = params.get('section'), category = params.get('category');
   const legacySections = new Map([['reports','reports'],['communication','communication'],['datasets','browse'],['other','browse']]);
   setSection(['browse','reports','analysis','communication','quality','help'].includes(section)
-    ? section : (legacySections.get(category) || 'library'));
+    ? section : (legacySections.get(category) || 'library'),true);
   setAnalysisView(['overview','corpus','coverage'].includes(params.get('analysis_view'))?params.get('analysis_view'):'overview');
   if(params.get('section')==='quality')setSection('quality');
 }
@@ -348,8 +419,14 @@ function applyFilters() {
     if(!ya||!yb)return ya?-1:yb?1:title;
     return (sort==='oldest'?Number(ya)-Number(yb):Number(yb)-Number(ya))||title;
   });
-  updateFacets(criteria);renderActiveFilters();
+  if(isCatalogueSection(state.section)){
+    updateFacets(criteria);
+    const advanced=$('advancedFilters');
+    advanced.hidden=!advanced.querySelector('label:not([hidden])');
+    renderActiveFilters();
+  }
   const url=searchUrl();$('searchLink').href=url;history.replaceState(null,'',url);
+  if(isCatalogueSection(state.section))savedSearches.set(state.section,new URL(url).searchParams);
   $('shareStatus').textContent='';
   const items=selectedItems();
   updateStats(items);
@@ -365,9 +442,11 @@ const FIXED_CORPORA = {library:'research', reports:'reports'};
 function isCatalogueSection(section) {
   return ['library','reports','browse'].includes(section);
 }
-function setSection(section) {
+function setSection(section,fromUrl=false) {
   const reports=section==='reports', catalogue=isCatalogueSection(section);
   if(section==='quality')section='analysis';
+  if(state.ready && catalogue && state.section!==section && !fromUrl)
+    restoreCatalogue(savedSearches.get(section)||new URLSearchParams());
   state.section=section;
   for(const name of ['library','analysis','communication','quality','help']){
     $(name+'Panel').hidden=name!==section;
@@ -402,7 +481,7 @@ function mediaCreators(item) {
   return (item.data.creators||[]).map(c=>c.name||[c.firstName,c.lastName].filter(Boolean).join(' ')).filter(Boolean).join(', ');
 }
 function mediaValue(item,id) {
-  return ({communicationFormat:()=>LibraryModel.mediaFormat(item),communicationYear:()=>yearOf(item)||UNKNOWN,communicationSource:()=>mediaSource(item)||UNKNOWN,communicationOrigin:()=>LibraryModel.mediaOrigin(item)})[id]();
+  return ({communicationLanguage:()=>item.data.language||UNKNOWN,communicationFormat:()=>LibraryModel.mediaFormat(item),communicationYear:()=>yearOf(item)||UNKNOWN,communicationSource:()=>mediaSource(item)||UNKNOWN,communicationOrigin:()=>LibraryModel.mediaOrigin(item)})[id]();
 }
 function communicationItems() {
   return state.items.filter(LibraryModel.isCommunication).sort((a,b)=>Number(yearOf(b))-Number(yearOf(a))||String(a.data.title||'').localeCompare(String(b.data.title||''),'fr'));
@@ -421,6 +500,11 @@ function communicationSelection() {
 }
 function renderCommunication() {
   const all=communicationItems(),items=communicationSelection(),years=items.map(yearOf).filter(Boolean).map(Number),sources=new Set(items.map(mediaSource).filter(Boolean));
+  for(const id of Object.keys(COMMUNICATION_FILTERS)){
+    const possible=new Set(all.filter(item=>Object.keys(COMMUNICATION_FILTERS).every(other=>other===id||!$(other).value||$(other).value===mediaValue(item,other))).map(item=>mediaValue(item,id)));
+    for(const option of $(id).options)option.hidden=!!option.value&&!option.selected&&!possible.has(option.value);
+    $(id).closest('label').hidden=!$(id).value&&id==='communicationLanguage'&&![...possible].some(v=>v!==UNKNOWN);
+  }
   const period=years.length?`${Math.min(...years)}–${Math.max(...years)}`:'Non renseignée';
   $('communicationStats').innerHTML=[[items.length,'contenus dans la sélection'],[sources.size,'médias ou diffuseurs renseignés'],[period,'période couverte']].map(([n,label])=>`<div><dt>${esc(label)}</dt><dd>${esc(n)}</dd></div>`).join('');
   $('communicationCount').textContent=`${items.length} contenu${items.length===1?'':'s'} sur ${all.length} dans cette rubrique. ${items.length-years.length} sans année renseignée.`;
@@ -531,11 +615,11 @@ async function init() {
     $("status").textContent="Chargement des références…";
     state.items=raw.filter(i=>!["note","attachment","annotation"].includes(i.data.itemType));
 
-    populateFilters();populateCommunicationFilters();restoreSearch();state.ready=true;
     if (library && globalThis.reservedArchives?.paths) {
       try { privateScans = readScanIndex(globalThis.reservedArchives.paths, state.items); }
       catch { console.warn('Liens APDS invalides. Catalogue disponible sans les scans.'); }
     }
+    populateFilters();populateCommunicationFilters();restoreSearch();state.ready=true;
     for(const section of ['library','reports','analysis','communication','quality'])$(section+'Tab').disabled=false;
     applyFilters();
     $("status").style.display="none";
@@ -545,22 +629,23 @@ async function init() {
   }
 }
 ["search",...Object.keys(FILTERS),"yearFrom","yearTo","sortOrder","resultView","groupYears"]
-  .forEach(id=>$(id).addEventListener(["search","yearFrom","yearTo"].includes(id)?"input":"change",applyFilters));
+  .forEach(id=>$(id).addEventListener(["search","authorFilter","yearFrom","yearTo"].includes(id)?"input":"change",applyFilters));
 $("resetFilters").addEventListener("click",()=>{
   $("search").value="";
   Object.keys(FILTERS).forEach(id=>{$(id).value="";state.selected[id]=[];});
   $('yearFrom').value='';$('yearTo').value='';$('sortOrder').value='newest';
   applyFilters();
 });
-$('activeFilters').addEventListener('click',e=>{const button=e.target.closest('button[data-filter]');if(button){const id=button.dataset.filter;clearFilter(id,button.dataset.value);$(id).focus();}});
+$('activeFilters').addEventListener('click',e=>{const button=e.target.closest('button[data-filter]');if(button){const id=button.dataset.filter;clearFilter(id,button.dataset.value);if($(id).closest('#advancedFilters')&&!$('advancedFilters').hidden)$('advancedFilters').open=true;
+  ($(id).closest('[hidden]')?$('search'):$(id)).focus();}});
 $('copySearch').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(searchUrl());$('shareStatus').textContent='Lien copié. Il conserve tous vos critères.';}
   catch{$('shareStatus').textContent='Copie indisponible : utilisez le lien de cette recherche pour copier son adresse.';}
 });
 window.addEventListener('popstate',()=>{if(state.ready){restoreSearch();applyFilters();}});
 $("exportCsv").addEventListener("click",exportCsv);
-$('libraryTab').addEventListener('click',()=>{setSection('library');$('categoryFilter').value='research';$('typeFilter').value='';applyFilters();});
-$('reportsTab').addEventListener('click',()=>{setSection('reports');$('typeFilter').value='';applyFilters();});
+$('libraryTab').addEventListener('click',()=>{setSection('library');applyFilters();});
+$('reportsTab').addEventListener('click',()=>{setSection('reports');applyFilters();});
 $('analysisTab').addEventListener('click',()=>{setSection('analysis');applyFilters();});
 $('qualityTab').addEventListener('click',()=>{setSection('analysis');applyFilters();$('qualityPanel').scrollIntoView({behavior:'smooth'});});
 $('communicationTab').addEventListener('click',()=>{setSection('communication');applyFilters();});

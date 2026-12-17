@@ -8,7 +8,7 @@ const src = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const boundary = src.indexOf('["search",...Object.keys(FILTERS)');
 assert(boundary > 0);
 const nodes = new Map();
-const document = {getElementById(id){if(!nodes.has(id)) nodes.set(id,{value:'',checked:false,innerHTML:'',textContent:''}); return nodes.get(id);}};
+const document = {getElementById(id){if(!nodes.has(id)) nodes.set(id,{options:[],closest:()=>({}),value:'',checked:false,innerHTML:'',textContent:''}); return nodes.get(id);}};
 const LibraryModel = require('../library-model.js');
 const sampleBook={data:{itemType:'book',tags:[]}};
 assert.equal(LibraryModel.category(sampleBook),'research');

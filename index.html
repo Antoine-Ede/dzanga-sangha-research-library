@@ -6,7 +6,7 @@
   <meta name="description" content="Bibliothèque scientifique publique des Aires Protégées de Dzanga-Sangha.">
   <title>Dzanga Sangha Library</title>
   <link rel="icon" type="image/png" href="assets/ds-logo-transp-schwarz.png">
-  <link rel="stylesheet" href="styles.css?v=20261022-communication">
+  <link rel="stylesheet" href="styles.css?v=20261217-filtres">
 </head>
 <body>
   <div class="brand-header"><div class="wrap"><a class="brand-name" href="https://dzanga-sangha.org/" target="_blank" rel="noopener"><img class="brand-logo" src="assets/ds-logo-transp-schwarz.png" alt="" width="147" height="157"><span class="brand-wordmark">Dzanga-Sangha <span>Aires protégées</span></span></a><span class="brand-context">Recherche & connaissances</span></div></div>
@@ -47,6 +47,7 @@
         <label>Année<select id="communicationYear"><option value="">Toutes les années</option></select></label>
         <label>Média ou diffuseur<select id="communicationSource"><option value="">Tous les médias</option></select></label>
         <label>Nature<select id="communicationOrigin"><option value="">Toutes les natures</option></select></label>
+        <label>Langue<select id="communicationLanguage"><option value="">Toutes les langues</option></select></label>
         <button id="communicationReset" type="button">Effacer ces filtres</button>
       </div>
       <dl id="communicationStats" class="communication-stats" aria-label="Couverture médiatique de la sélection"></dl>
@@ -67,6 +68,8 @@
       <section class="help-section">
         <h3>Où chercher ?</h3>
         <p>Utilisez « Publications scientifiques » pour les articles et thèses, « Rapports techniques » pour les bilans et les plans, et « Communication » pour les médias. Dans « Analyse bibliographique », « Voir les jeux de données » donne accès aux données. Le Guide reste disponible si Zotero est indisponible.</p>
+        <p>Exemple : dans « Rapports techniques », choisissez « Scan réservé sur SharePoint » sous « Document », puis saisissez une cote comme APDS-041 ou un mot du titre. « Lien PDF direct » repère une adresse PDF, sans garantie d’accès. Pour une recherche scientifique, commencez à saisir le nom d’un auteur et choisissez une suggestion ou ouvrez « Filtres avancés » pour choisir une revue.</p>
+        <p>Les recherches sont conservées séparément pendant la navigation entre onglets. « Tout effacer » réinitialise la recherche courante. « Copier le lien » partage les critères de cette recherche. Les chiffres en haut suivent les résultats affichés. L’analyse dispose de son propre choix de corpus.</p>
         <p>« Ouvert » et « Restreint » décrivent l’accès déclaré dans Zotero. « Non renseigné » indique une absence de classement et « À vérifier » des statuts contradictoires. Un original peut rester réservé alors qu’une copie expurgée est ouverte. Pour signaler une erreur, transmettez au responsable le lien « Notice Zotero » et la correction avec sa source.</p>
       </section>
       <section id="help-pdfs" class="help-section">
@@ -107,38 +110,48 @@
     </section>
     <section id="searchPanel" class="panel search-panel">
       <label class="search-label" for="search">Rechercher</label>
-      <input id="search" type="search" placeholder="Titre, auteur, espèce, site, DOI…" autocomplete="off">
+      <input id="search" type="search" placeholder="Titre, espèce, DOI, cote APDS…" autocomplete="off">
       <p class="filter-help" id="filterHelp">Ajoutez plusieurs choix dans un même filtre pour élargir la recherche. Les filtres différents se combinent. Les nombres indiquent les références compatibles avec les autres filtres.</p>
       <div class="filters">
         <label>Catégorie<select id="categoryFilter"><option value="">Toute la bibliothèque</option></select></label>
+        <label>Type de document
+          <select id="typeFilter"><option value="">Tous les types</option></select>
+        </label>
+        <label>Auteur ou organisme<input id="authorFilter" type="search" list="authorNames" placeholder="Saisir un nom…" autocomplete="off"></label>
+        <label>Année
+          <select id="yearFilter"><option value="">Toutes</option></select>
+        </label>
+        <label>Document<select id="fileFilter"><option value="">Tous les documents</option></select></label>
         <label>Thèmes · plusieurs choix
           <select id="collectionFilter" aria-describedby="filterHelp"><option value="">Ajouter un thème…</option></select>
-        </label>
-        <label>Portée
-          <select id="scopeFilter"><option value="">Toutes</option></select>
         </label>
         <label>Sites · plusieurs choix
           <select id="siteFilter" aria-describedby="filterHelp"><option value="">Ajouter un site…</option></select>
         </label>
+        <label>Accès
+          <select id="accessFilter"><option value="">Tous</option></select>
+        </label>
+        <label>Langue<select id="languageFilter"><option value="">Toutes les langues</option></select></label>
+      </div>
+      <datalist id="authorNames"></datalist>
+      <details id="advancedFilters">
+        <summary>Filtres avancés</summary>
+      <div class="filters">
+        <label>Portée
+          <select id="scopeFilter"><option value="">Toutes</option></select>
+        </label>
+        <label>Revue scientifique<select id="journalFilter"><option value="">Toutes les revues</option></select></label>
+        <label>Organisme ou université<select id="institutionFilter"><option value="">Tous les organismes</option></select></label>
+        <label>Nature du rapport<select id="reportFilter"><option value="">Toutes les natures</option></select></label>
+        <label>Projet ou programme<select id="projectFilter"><option value="">Tous les projets</option></select></label>
         <label>Taxons · plusieurs choix
           <select id="taxonFilter" aria-describedby="filterHelp"><option value="">Ajouter un taxon…</option></select>
         </label>
         <label>Méthodes · plusieurs choix
           <select id="methodFilter" aria-describedby="filterHelp"><option value="">Ajouter une méthode…</option></select>
         </label>
-        <label>Accès
-          <select id="accessFilter"><option value="">Tous</option></select>
-        </label>
-        <label>Année
-          <select id="yearFilter"><option value="">Toutes</option></select>
-        </label>
-        <label>Nom d’auteur
-          <select id="authorFilter"><option value="">Tous les auteurs</option></select>
-        </label>
-        <label>Type de document
-          <select id="typeFilter"><option value="">Tous les types</option></select>
-        </label>
       </div>
+      </details>
       <div class="period-sort">
         <fieldset class="period"><legend>Période de publication</legend>
           <label>De <input id="yearFrom" type="number" min="1800" max="2100" step="1" inputmode="numeric" placeholder="Début"></label>
@@ -212,6 +225,6 @@
   <script src="quality.js?v=20261217-corpus"></script>
   <script src="analytics.js?v=20261217-corpus"></script>
   <script src="reserved-archives.js?v=20261215-direct"></script>
-  <script src="app.js?v=20261217-corpus"></script>
+  <script src="app.js?v=20261217-filtres"></script>
 </body>
 </html>
